@@ -310,6 +310,7 @@ import {
   deleteScopeCompletely,
   saveSession,
   loadSession,
+  loadSessionOrThrow,
   deleteSession,
   deleteAllSessionsForUser,
   savePasswordResetToken,
@@ -655,8 +656,25 @@ app.use(async (req, res, next) => {
   // Supabase에서 한 번 더 확인한다. 여기서 찾으면 캐시에도 채워둬서 다음 요청부터는
   // 다시 DB를 안 타도 되게 한다. 이 한 단계 덕분에 서버 재시작 후 첫 요청에서도
   // 로그인이 안 끊긴다.
+  // [수정] DB 조회가 일시적으로 실패하면(Neon 절전 해제 등) 세션이 없다고 보고 지우지 않는다.
+  // 몇 번 재시도하고, 그래도 안 되면 503으로 응답해서 클라이언트가 로그아웃하지 않게 한다.
+  let sessionLookupFailed = false;
   if (!session && token && process.env.DATABASE_URL) {
-    const stored = await loadSession(token);
+    let stored: Awaited<ReturnType<typeof loadSessionOrThrow>> = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        stored = await loadSessionOrThrow(token);
+        sessionLookupFailed = false;
+        break;
+      } catch (err) {
+        sessionLookupFailed = true;
+        console.error(`세션 조회 실패 (시도 ${attempt + 1}/3):`, err);
+        await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+      }
+    }
+    if (sessionLookupFailed) {
+      return res.status(503).json({ error: '서버 연결이 잠시 불안정합니다. 잠시 후 다시 시도해주세요.' });
+    }
     if (stored) {
       session = { userId: stored.userId, expiresAt: stored.expiresAt };
       sessions.set(token, session);
@@ -668,8 +686,8 @@ app.use(async (req, res, next) => {
     req.headers['x-user-id'] = session.userId;
   } else {
     if (token) {
-      sessions.delete(token); // 만료된 세션 정리
-      deleteSession(token).catch(() => {}); // Supabase 쪽도 정리 (실패해도 요청 흐름은 막지 않음)
+      sessions.delete(token); // 만료된 세션 정리 (DB 조회가 성공해서 '없음/만료'가 확인된 경우에만)
+      deleteSession(token).catch(() => {}); // DB 쪽도 정리 (실패해도 요청 흐름은 막지 않음)
     }
     // 유효한 세션이 없으면 클라이언트가 임의로 넣은 x-user-id는 절대 신뢰하지 않는다.
     delete req.headers['x-user-id'];

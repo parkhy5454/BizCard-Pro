@@ -561,6 +561,21 @@ export async function loadSession(token: string): Promise<{ token: string; userI
   }
 }
 
+// [추가] 세션 조회 전용: DB 오류를 null로 바꾸지 않고 그대로 던진다.
+// (Neon은 한동안 쓰지 않으면 절전 상태가 되어 첫 조회가 실패할 수 있다. 그때 실패를
+//  "세션 없음"으로 착각하면 로그인 세션을 지워버리므로, 호출하는 쪽이 구분할 수 있어야 한다.)
+export async function loadSessionOrThrow(token: string): Promise<{ token: string; userId: string; expiresAt: number } | null> {
+  if (!isNeonConfigured) return null;
+  const { rows } = await pool.query(
+    'SELECT token, user_id, expires_at FROM app_sessions WHERE token = $1',
+    [token]
+  );
+  if (rows.length) {
+    return { token: rows[0].token, userId: rows[0].user_id, expiresAt: new Date(rows[0].expires_at).getTime() };
+  }
+  return null;
+}
+
 export async function deleteSession(token: string): Promise<void> {
   if (!isNeonConfigured) return;
   try {

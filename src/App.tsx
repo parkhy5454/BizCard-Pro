@@ -248,11 +248,14 @@ export default function App() {
           headers: { 'x-user-id': currentUser.id }
         });
 
-        if (!res.ok) {
+        // [수정] 세션이 실제로 만료/무효(401)일 때만 로그아웃한다. 서버가 잠시 불안정(5xx)하거나
+        // 네트워크가 끊긴 경우에는 로그인 상태를 유지한다 (다른 앱 갔다 와도 로그인이 풀리지 않게).
+        if (res.status === 401) {
           localStorage.removeItem('bizcard_user');
           setCurrentUser(null);
           return;
         }
+        if (!res.ok) return;
 
         const data = await res.json().catch(() => null);
         if (data?.user) {
@@ -261,8 +264,6 @@ export default function App() {
         }
       } catch (err) {
         console.error('Failed to validate auth token:', err);
-        localStorage.removeItem('bizcard_user');
-        setCurrentUser(null);
       }
     };
 
