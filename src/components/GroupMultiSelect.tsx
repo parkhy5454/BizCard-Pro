@@ -116,7 +116,7 @@ export const GroupMultiSelect: React.FC<Props> = ({ groups, value, onChange, cla
                   <button
                     type="button"
                     key={g.id}
-                    onClick={() => toggle(g.id)}
+                    onClick={() => { toggle(g.id); setQuery(''); setOpen(false); }}
                     className={`w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left transition-colors ${checked ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50'}`}
                   >
                     <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${g.color.split(' ').find((c) => c.startsWith('bg-')) || 'bg-slate-300'}`} />
