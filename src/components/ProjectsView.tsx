@@ -4495,7 +4495,7 @@ export const ProjectsView: React.FC<Props> = ({
                               value={attendeeNameInput}
                               onChange={(e) => setAttendeeNameInput(e.target.value)}
                               placeholder="이름 (필수)"
-                              className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+                              className="flex-1 min-w-0 w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
                             />
                             <input
                               type="text"
@@ -4503,7 +4503,7 @@ export const ProjectsView: React.FC<Props> = ({
                               value={attendeeOfficeInput}
                               onChange={(e) => setAttendeeOfficeInput(formatPhoneNumber(e.target.value))}
                               placeholder="사무실 전화"
-                              className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+                              className="flex-1 min-w-0 w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
                             />
                             <input
                               type="text"
@@ -4511,7 +4511,7 @@ export const ProjectsView: React.FC<Props> = ({
                               value={attendeeMobileInput}
                               onChange={(e) => setAttendeeMobileInput(formatPhoneNumber(e.target.value))}
                               placeholder="핸드폰"
-                              className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+                              className="flex-1 min-w-0 w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
                             />
                             <button
                               type="button"
@@ -5764,7 +5764,7 @@ export const ProjectsView: React.FC<Props> = ({
                         value={editAttendeeNameInput}
                         onChange={(e) => setEditAttendeeNameInput(e.target.value)}
                         placeholder="이름 (필수)"
-                        className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+                        className="flex-1 min-w-0 w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
                       />
                       <input
                         type="text"
@@ -5772,7 +5772,7 @@ export const ProjectsView: React.FC<Props> = ({
                         value={editAttendeeOfficeInput}
                         onChange={(e) => setEditAttendeeOfficeInput(formatPhoneNumber(e.target.value))}
                         placeholder="사무실 전화"
-                        className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+                        className="flex-1 min-w-0 w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
                       />
                       <input
                         type="text"
@@ -5780,7 +5780,7 @@ export const ProjectsView: React.FC<Props> = ({
                         value={editAttendeeMobileInput}
                         onChange={(e) => setEditAttendeeMobileInput(formatPhoneNumber(e.target.value))}
                         placeholder="핸드폰"
-                        className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
+                        className="flex-1 min-w-0 w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-indigo-500"
                       />
                       <button
                         type="button"
