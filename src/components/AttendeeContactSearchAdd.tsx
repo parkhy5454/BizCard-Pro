@@ -39,7 +39,11 @@ export const AttendeeContactSearchAdd: React.FC<Props> = ({ contacts, isAdded, o
   // 추가됐는데도 사용자 눈에는 "클릭해도 아무 반응이 없다"처럼 보였다. 그래서 지금까지
   // 추가된 참석자를 검색창 바로 아래에 계속 보이는 칩(chip) 목록으로 따로 표시해서,
   // 드롭다운이 열려있든 닫혀있든 상관없이 클릭 즉시 눈으로 확인할 수 있게 한다.
-  const addedContacts = contacts.filter((c) => isAdded(c));
+  // [수정] 같은 이름의 명함이 여러 장(중복 등록) 있으면, 미팅자는 이름 기준으로 한 명만 추가되는데
+  // 칩은 명함 목록 기준으로 만들어서 한 명이 두 개로 보였다. 이름이 같은 명함은 칩을 한 번만 보여준다.
+  const addedContacts = contacts
+    .filter((c) => isAdded(c))
+    .filter((c, idx, arr) => arr.findIndex((x) => x.name === c.name) === idx);
 
   return (
     <div ref={wrapRef} className="relative">
