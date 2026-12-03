@@ -16,6 +16,7 @@ import { generateContactVCardText, downloadContactVCard } from '../vcardUtils.js
 interface Props {
   contact: BusinessCard | null;
   groups: ContactGroup[];
+  onCreateGroup?: (g: { name: string; color: string }) => Promise<ContactGroup | null>;
   currentUser?: User | null;
   onClose: () => void;
   onUpdateContact: (updated: BusinessCard) => void;
@@ -26,7 +27,7 @@ interface Props {
 // [수정] 상세 모달을 열면 상단 탭 줄과 하단 고정 탭 줄이 가려지던 문제 수정.
 // 상단 탭 줄 아래부터 하단 탭 줄 위까지만 오버레이를 깔아, 두 탭이 항상 보이게 한다 (ShareMyCardModal과 같은 방식).
 
-export const CardDetailModal: React.FC<Props> = ({ contact, groups, currentUser, onClose, onUpdateContact, onAddCallHistory, initialTab = 'info' }) => {
+export const CardDetailModal: React.FC<Props> = ({ contact, groups, onCreateGroup, currentUser, onClose, onUpdateContact, onAddCallHistory, initialTab = 'info' }) => {
   // [수정] 입력칸을 누르면 페이지가 스크롤되며 상단 탭 위치가 바뀌는데, 렌더마다 다시 재면 창이 같이 밀린다.
   // 그래서 위치는 창이 열릴 때 한 번만 재서 고정한다.
   // Hooks(useState/useRef/useEffect)는 반드시 조건 없이 매 렌더링마다 동일한 순서로 호출되어야 하므로,
@@ -1049,6 +1050,7 @@ export const CardDetailModal: React.FC<Props> = ({ contact, groups, currentUser,
                 <label className="text-xs text-slate-500 block mb-1 font-medium">그룹 선택 <span className="text-[10px] text-slate-400 font-normal">(여러 개 선택 가능)</span></label>
                 <GroupMultiSelect
                   groups={groups}
+                  onCreateGroup={onCreateGroup}
                   value={editForm.groupIds || (editForm.groupId ? [editForm.groupId] : [])}
                   onChange={(ids) => setEditForm({ ...editForm, groupIds: ids, groupId: ids[0] || '' })}
                 />

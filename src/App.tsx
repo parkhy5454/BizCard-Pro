@@ -419,7 +419,8 @@ export default function App() {
   };
 
   // 5. 그룹 생성
-  const handleCreateGroup = async (g: { name: string; color: string }) => {
+  // [수정] 생성된 그룹을 돌려준다 (명함 등록 화면의 그룹 선택창에서 바로 추가하고 선택하기 위해)
+  const handleCreateGroup = async (g: { name: string; color: string }): Promise<ContactGroup | null> => {
     try {
       const res = await fetch('/api/groups', {
         method: 'POST',
@@ -435,8 +436,10 @@ export default function App() {
       }
       const created = await res.json();
       setGroups(prev => [...prev, created]);
+      return created as ContactGroup;
     } catch (err: unknown) {
       alert(`그룹 생성에 실패했습니다.\n${getErrorMessage(err) || '네트워크 상태를 확인하고 다시 시도해주세요.'}`);
+      return null;
     }
   };
 
@@ -642,6 +645,7 @@ export default function App() {
         {isScanOpen ? (
           <ScanModal
             groups={groups}
+            onCreateGroup={handleCreateGroup}
             contacts={contacts}
             onClose={() => setIsScanOpen(false)}
             onSave={handleSaveNewCard}
@@ -653,6 +657,7 @@ export default function App() {
           <CardDetailModal
             contact={selectedContactDetail}
             groups={groups}
+            onCreateGroup={handleCreateGroup}
             initialTab={detailModalTab}
             currentUser={currentUser}
             onClose={() => setSelectedContactDetail(null)}

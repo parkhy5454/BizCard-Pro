@@ -13,6 +13,7 @@ import { GroupMultiSelect } from './GroupMultiSelect.js';
 import { getErrorMessage, getErrorField } from '../errorUtils.js';
 interface Props {
   groups: ContactGroup[];
+  onCreateGroup?: (g: { name: string; color: string }) => Promise<ContactGroup | null>;
   // [수정] 중복 명함 감지를 위해 기존 등록된 명함 목록을 받는다
   contacts: BusinessCard[];
   onClose: () => void;
@@ -66,7 +67,7 @@ const emptyForm = (defaultGroupId: string): Partial<BusinessCard> => ({
   groupIds: defaultGroupId ? [defaultGroupId] : []
 });
 
-export const ScanModal: React.FC<Props> = ({ groups, contacts, onClose, onSave, onUpdate, onOpenVoice, currentUserId }) => {
+export const ScanModal: React.FC<Props> = ({ groups, onCreateGroup, contacts, onClose, onSave, onUpdate, onOpenVoice, currentUserId }) => {
 
   const [frontImg, setFrontImg] = useState<string>('');
   const [backImg, setBackImg] = useState<string>('');
@@ -558,7 +559,7 @@ export const ScanModal: React.FC<Props> = ({ groups, contacts, onClose, onSave, 
                 {/* [수정] 촬영 시작 전에 그룹을 미리 지정해두면, 이번에 찍는 명함들이 전부 이 그룹들로 저장된다 */}
                 <div className="max-w-xs mx-auto text-left space-y-1.5">
                   <label className="text-xs text-slate-500 font-medium">저장할 그룹 (여러 개 선택 가능)</label>
-                  <GroupMultiSelect groups={groups} value={batchGroupIds} onChange={setBatchGroupIds} />
+                  <GroupMultiSelect groups={groups} value={batchGroupIds} onChange={setBatchGroupIds} onCreateGroup={onCreateGroup} />
                 </div>
 
                 <button
@@ -911,6 +912,7 @@ export const ScanModal: React.FC<Props> = ({ groups, contacts, onClose, onSave, 
                       <label className="text-xs text-slate-500 block mb-1 font-medium">그룹 지정 <span className="text-[10px] text-slate-400 font-normal">(복수 선택 가능)</span></label>
                       <GroupMultiSelect
                         groups={groups}
+                        onCreateGroup={onCreateGroup}
                         value={form.groupIds || []}
                         onChange={(ids) => setForm({ ...form, groupIds: ids, groupId: ids[0] || '' })}
                       />
