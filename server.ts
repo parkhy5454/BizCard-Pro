@@ -7224,6 +7224,18 @@ app.post('/api/worklogs/calendar-token', async (req, res) => {
 function icsEscape(text: string): string {
   return (text || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 }
+// 종료 시간이 없으면 시작 1시간 뒤로 잡는다. 길이가 0인 일정은 iOS 월간 보기에서 제목이 숨겨진다.
+function icsEndDateTime(endDateStr: string, startDateStr: string, startTime?: string, endTime?: string): string {
+  if (endTime) return icsDateTime(endDateStr, endTime);
+  if (startTime) {
+    const [y, m, d] = startDateStr.split('-').map(Number);
+    const [hh, mm] = startTime.split(':').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d, hh || 0, (mm || 0) + 60));
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00`;
+  }
+  return icsDateTime(endDateStr);
+}
 function icsDateTime(dateStr: string, timeStr?: string): string {
   // timeStr("HH:MM")가 있으면 그 시각으로, 없으면 해당 날짜 자정(00:00)으로 표기한다.
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -7256,7 +7268,7 @@ app.get('/api/worklogs/calendar.ics', async (req, res) => {
       const entryStart = t.startDate || l.date;
       const entryEnd = t.endDate || entryStart;
       const start = icsDateTime(entryStart, t.startTime);
-      const end = icsDateTime(entryEnd, t.endTime || t.startTime);
+      const end = icsEndDateTime(entryEnd, entryStart, t.startTime, t.endTime);
       events.push([
         'BEGIN:VEVENT',
         `UID:daily-${l.id}-${t.id}@bizcard-pro`,
@@ -7289,7 +7301,7 @@ app.get('/api/worklogs/calendar.ics', async (req, res) => {
         const entryStart = t.startDate || dateStr;
         const entryEnd = t.endDate || entryStart;
         const s = icsDateTime(entryStart, t.startTime);
-        const e = icsDateTime(entryEnd, t.endTime || t.startTime);
+        const e = icsEndDateTime(entryEnd, entryStart, t.startTime, t.endTime);
         events.push([
           'BEGIN:VEVENT',
           `UID:weekly-${wl.id}-${key}-${t.id}@bizcard-pro`,
@@ -7408,7 +7420,7 @@ function collectCaldavEvents(scopeId: string) {
         summary: `[업무일지] ${l.author || ''} ${t.content}`.trim(),
         description: t.content,
         dtstart: icsDateTime(t.startDate || l.date, t.startTime),
-        dtend: icsDateTime(t.endDate || t.startDate || l.date, t.endTime || t.startTime),
+        dtend: icsEndDateTime(t.endDate || t.startDate || l.date, t.startDate || l.date, t.startTime, t.endTime),
         etag: `"${icsUidEscape(uid)}-${(t.content || '').length}-${t.startTime || ''}-${t.endTime || ''}"`
       });
     }
@@ -7431,7 +7443,7 @@ function collectCaldavEvents(scopeId: string) {
           summary: `[업무일지] ${wl.author || ''} ${t.content}`.trim(),
           description: t.content,
           dtstart: icsDateTime(t.startDate || dateStr, t.startTime),
-          dtend: icsDateTime(t.endDate || t.startDate || dateStr, t.endTime || t.startTime),
+          dtend: icsEndDateTime(t.endDate || t.startDate || dateStr, t.startDate || dateStr, t.startTime, t.endTime),
           etag: `"${icsUidEscape(uid)}-${(t.content || '').length}-${t.startTime || ''}-${t.endTime || ''}"`
         });
       }
