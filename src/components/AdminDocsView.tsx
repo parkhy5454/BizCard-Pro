@@ -4807,7 +4807,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
   // [추가] 영수증 중복 검사: 날짜·금액이 같고 상호명이 같은(상호명을 모르면 날짜·금액만 같은) 항목을
   // 찾는다. 현재 편집 중인 문서(아직 저장 안 된 내용 포함)와, 저장된 모든 해외 출장 경비 문서를 대상으로 한다.
   // 지금 고치고 있는 항목 자신은 제외한다.
-  const findDuplicateOverseasReceipt = (scanned: { amount: number; date: string; merchantName: string }) => {
+  const findDuplicateOverseasReceipt = (scanned: { amount: number; date: string; time?: string; merchantName: string }) => {
     const digits = (d: string) => (d || '').replace(/\D/g, '');
     const normName = (s: string) => (s || '').replace(/\s+/g, '').toLowerCase();
     const shopOf = (desc: string) => normName((desc || '').split(' - ')[0]);
@@ -4824,16 +4824,20 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
       if (d.category !== 'overseas_trip' || d.id === editingDoc?.id) return;
       (d.overseasTrip?.entries || []).forEach((entry) => candidates.push({ docTitle: d.title || '해외 출장 경비', entry }));
     });
+    // 시각이 둘 다 적혀 있고 서로 다르면 같은 금액·상호라도 다른 영수증이므로 중복이 아니다.
+    const targetTime = (scanned.time || '').trim();
     return candidates.find(({ entry }) =>
       digits(entry.date) === targetDate &&
       (Number(entry.amount) || 0) === targetAmount &&
-      sameShop(shopOf(entry.description), targetShop)
+      sameShop(shopOf(entry.description), targetShop) &&
+      !(targetTime && entry.time && targetTime !== entry.time)
     ) || null;
   };
 
   const handleOverseasTripReceiptScanComplete = (scanned: {
     amount: number;
     date: string;
+    time?: string;
     merchantName: string;
     memo: string;
     category: string;
@@ -4854,6 +4858,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
       const patch: Partial<OverseasTripRow> = {
         amount: scanned.amount,
         date: scanned.date || getTodayLocalStr(),
+        time: scanned.time || undefined,
         category: scanned.category,
         payMethod: scanned.payMethod,
         receiptImage: scanned.receiptImage
@@ -4871,6 +4876,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
         payMethod: scanned.payMethod,
         payDetail: '',
         note: '',
+        time: scanned.time || undefined,
         receiptImage: scanned.receiptImage
       }]);
     }

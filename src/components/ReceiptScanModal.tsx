@@ -22,6 +22,7 @@ interface Props {
   onScanComplete: (data: {
     amount: number;
     date: string;
+    time?: string;
     merchantName: string;
     memo: string;
     category: string;
@@ -46,6 +47,7 @@ export const ReceiptScanModal: React.FC<Props> = ({ expenseType, onClose, onScan
   const [form, setForm] = useState({
     amount: 0,
     date: getTodayLocalStr(),
+    time: '',
     merchantName: '',
     memo: '',
     category: '',
@@ -170,6 +172,7 @@ export const ReceiptScanModal: React.FC<Props> = ({ expenseType, onClose, onScan
         // 음수(취소 영수증)와 '-791,500' 같은 문자열 응답도 그대로 살린다
         amount: Number(String(data.amount ?? '').replace(/[^\d-]/g, '')) || 0,
         date: data.date || getTodayLocalStr(),
+        time: /^\d{1,2}:\d{2}$/.test(String(data.time || '').trim()) ? String(data.time).trim().padStart(5, '0') : '',
         merchantName: data.merchantName || '',
         memo: data.memo || '',
         category: mappedCategory,
@@ -204,6 +207,7 @@ export const ReceiptScanModal: React.FC<Props> = ({ expenseType, onClose, onScan
     const accepted = onScanComplete({
       amount: form.amount,
       date: form.date,
+      time: form.time,
       merchantName: form.merchantName,
       memo: form.memo,
       category: form.category,
@@ -399,6 +403,15 @@ export const ReceiptScanModal: React.FC<Props> = ({ expenseType, onClose, onScan
                       className="w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:border-indigo-500"
                     />
                   </div>
+                  {expenseType === 'overseas_trip' && (
+                    <input
+                      type="time"
+                      value={form.time}
+                      onChange={(e) => setForm({ ...form, time: e.target.value })}
+                      placeholder="시간"
+                      className="mt-1.5 w-full min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:border-indigo-500"
+                    />
+                  )}
                 </div>
 
                 <div className="min-w-0">
