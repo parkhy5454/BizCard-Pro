@@ -1479,7 +1479,7 @@ const CATEGORY_CONFIG: Record<AdminDocSection, { id: AdminDocCategory; label: st
     { id: 'tax', label: '각종 세금', personLabel: '내역', showAmount: true },
     { id: 'management_fee', label: '관리비내역', personLabel: '호실', showAmount: true },
     { id: 'incentive', label: '인센티브(상여금)', personLabel: '수령자', showAmount: true },
-    { id: 'overseas_trip', label: '해외 출장 경비', personLabel: '사용자', showAmount: true },
+    { id: 'overseas_trip', label: '출장 경비', personLabel: '사용자', showAmount: true },
     { id: 'gyeongjosa', label: '경조사 현황', personLabel: '이름', showAmount: true }
   ]
 };
@@ -9898,7 +9898,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
                 {activeCategory === 'overseas_trip' && (
                   <div className="space-y-2.5 border border-indigo-100 bg-indigo-50/40 rounded-xl p-3">
                     <div className="flex items-center justify-between flex-wrap gap-1.5">
-                      <label className="text-sm md:text-[11px] font-bold text-slate-600">해외 출장 경비 사용내역</label>
+                      <label className="text-sm md:text-[11px] font-bold text-slate-600">출장 경비 사용내역</label>
                       <div className="flex items-center gap-1.5 flex-nowrap">
                         <button
                           type="button"
