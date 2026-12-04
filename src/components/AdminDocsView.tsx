@@ -2698,7 +2698,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
   // 소계 표를 추가로 붙인다.
   const handleExportOverseasTripExcel = async () => {
     if (!printingDoc || !printingDoc.overseasTrip) return;
-    const ot = printingDoc.overseasTrip;
+    const ot = printingDoc.overseasTrip ? { ...printingDoc.overseasTrip, entries: [...printingDoc.overseasTrip.entries].sort(compareOverseasTripEntries) } : printingDoc.overseasTrip;
 
         const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('해외_출장_경비_사용내역', {
@@ -6425,7 +6425,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
   // 적용되는 여백은 반드시 @page margin으로 줘야 한다(현금흐름 인쇄에서 이미 검증된 방식).
   const renderPrintableOverseasTrip = () => {
     if (!printingDoc || !printingDoc.overseasTrip) return null;
-    const ot = printingDoc.overseasTrip;
+    const ot = printingDoc.overseasTrip ? { ...printingDoc.overseasTrip, entries: [...printingDoc.overseasTrip.entries].sort(compareOverseasTripEntries) } : printingDoc.overseasTrip;
     const fmt = (n: number) => n === 0 ? '' : new Intl.NumberFormat('ko-KR').format(n);
     const fmtDate = (d?: string) => d ? d.replace(/-/g, '.') : '';
     const total = ot.entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
