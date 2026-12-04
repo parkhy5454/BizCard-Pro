@@ -4835,13 +4835,13 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
       if (d.category !== 'overseas_trip' || d.id === editingDoc?.id) return;
       (d.overseasTrip?.entries || []).forEach((entry) => candidates.push({ docTitle: d.title || '해외 출장 경비', entry }));
     });
-    // 시각이 둘 다 적혀 있고 서로 다르면 같은 금액·상호라도 다른 영수증이므로 중복이 아니다.
+    // 날짜·금액·상호가 같아도 시각(HH:MM)이 다르면 다른 영수증이다. 시각이 없는 예전 항목은 빈 값으로 비교한다.
     const targetTime = (scanned.time || '').trim();
     return candidates.find(({ entry }) =>
       digits(entry.date) === targetDate &&
       (Number(entry.amount) || 0) === targetAmount &&
       sameShop(shopOf(entry.description), targetShop) &&
-      !(targetTime && entry.time && targetTime !== entry.time)
+      (entry.time || '') === targetTime
     ) || null;
   };
 
