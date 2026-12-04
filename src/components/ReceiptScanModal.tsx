@@ -170,7 +170,12 @@ export const ReceiptScanModal: React.FC<Props> = ({ expenseType, onClose, onScan
 
       setForm({
         // 음수(취소 영수증)와 '-791,500' 같은 문자열 응답도 그대로 살린다
-        amount: Number(String(data.amount ?? '').replace(/[^\d-]/g, '')) || 0,
+        amount: (() => {
+          const n = Number(String(data.amount ?? '').replace(/[^\d-]/g, '')) || 0;
+          // [추가] 출장 경비: 환불/취소 영수증인데 금액에 마이너스가 없으면 음수로 바꿔서 합계에서 빠지게 한다.
+          const isRefund = /환불|취소/.test(`${data.merchantName || ''} ${data.memo || ''}`);
+          return expenseType === 'overseas_trip' && isRefund && n > 0 ? -n : n;
+        })(),
         date: data.date || getTodayLocalStr(),
         time: /^\d{1,2}:\d{2}$/.test(String(data.time || '').trim()) ? String(data.time).trim().padStart(5, '0') : '',
         merchantName: data.merchantName || '',
