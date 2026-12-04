@@ -43,7 +43,7 @@ export const ContactSearchSelect: React.FC<SingleProps> = ({ contacts, value, on
   }, []);
 
   const selected = contacts.find((c) => c.id === value);
-  const filtered = contacts.filter((c) => matchContact(c, query)).slice(0, 50); // 검색해도 목록이 너무 길지 않게 상위 50건만
+  const filtered = contacts.filter((c) => matchContact(c, query)); // [수정] 상위 N건으로 자르지 않고 전부 보여준다 (목록은 스크롤)
 
   return (
     <div ref={wrapRef} className={`relative ${className || ''}`}>
@@ -127,7 +127,7 @@ interface MultiProps {
 export const ContactMultiSearchSelect: React.FC<MultiProps> = ({ contacts, value, onChange, className }) => {
   const [query, setQuery] = useState('');
   const selectedContacts = contacts.filter((c) => value.includes(c.id));
-  const filtered = contacts.filter((c) => matchContact(c, query)).slice(0, 80);
+  const filtered = contacts.filter((c) => matchContact(c, query)); // [수정] 80건 상한을 없애서 검색 결과가 빠지지 않게 함 (목록은 스크롤)
 
   const toggle = (id: string) => {
     onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id]);
