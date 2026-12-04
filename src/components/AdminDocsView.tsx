@@ -2283,6 +2283,8 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
     return Array.from(new Set(list));
   })();
   const [overseasPayDetailCustomIds, setOverseasPayDetailCustomIds] = useState<Set<string>>(() => new Set());
+  // [추가] 환불/취소 금액을 음수로 입력하기 위해 '-'를 입력 중인 항목 id (영수증 스캔 모달과 같은 방식)
+  const [overseasAmountNegIds, setOverseasAmountNegIds] = useState<Set<string>>(() => new Set());
 
   const handleViewAllCorpCards = () => {
     const targetMonth = corpCardMergeMonth || corpCardMonths[0];
@@ -10125,8 +10127,18 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
                               <input
                                 type="text"
                                 inputMode="numeric"
-                                value={e.amount ? formatCurrencyInput(e.amount) : ''}
-                                onChange={(ev) => updateOverseasTripEntry(e.id, { amount: parseCurrencyInput(ev.target.value) })}
+                                value={e.amount < 0 ? '-' + formatCurrencyInput(-e.amount) : (e.amount ? formatCurrencyInput(e.amount) : (overseasAmountNegIds.has(e.id) ? '-' : ''))}
+                                onChange={(ev) => {
+                                  // 환불/취소는 앞에 '-'를 붙이면 음수로 저장된다. '-'만 먼저 입력한 상태도 유지한다.
+                                  const n = parseCurrencyInput(ev.target.value);
+                                  const negative = ev.target.value.trim().startsWith('-');
+                                  setOverseasAmountNegIds((prev) => {
+                                    const next = new Set(prev);
+                                    if (negative) next.add(e.id); else next.delete(e.id);
+                                    return next;
+                                  });
+                                  updateOverseasTripEntry(e.id, { amount: negative && n ? -n : n });
+                                }}
                                 placeholder="금액"
                                 className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 text-[11px] text-right text-slate-700 outline-none focus:border-indigo-500"
                               />
