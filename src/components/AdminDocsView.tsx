@@ -185,6 +185,17 @@ const isOverseasTripCategoryCustom = (category: string): boolean => !(OVERSEAS_T
 // [추가] 해외 출장 경비 - "지급방법" 드롭다운 기본 항목.
 const OVERSEAS_TRIP_PAY_METHOD_PRESETS = ['신용카드', '현금'] as const;
 const isOverseasTripPayMethodCustom = (payMethod: string): boolean => !(OVERSEAS_TRIP_PAY_METHOD_PRESETS as readonly string[]).includes(payMethod);
+// [추가] 해외 출장 경비 항목 정렬: 날짜순, 같은 날짜는 시간순. 날짜·시간이 없는 항목은 뒤로 보낸다.
+const compareOverseasTripEntries = (a: { date?: string; time?: string }, b: { date?: string; time?: string }): number => {
+  if (!a.date && b.date) return 1;
+  if (a.date && !b.date) return -1;
+  const byDate = (a.date || '').localeCompare(b.date || '');
+  if (byDate !== 0) return byDate;
+  if (!a.time && !b.time) return 0;
+  if (!a.time) return 1;
+  if (!b.time) return -1;
+  return a.time.localeCompare(b.time);
+};
 // [추가] 해외 출장 경비 - 항목이 "어느 해 출장 경비"로 잡힐지 판단하는 연도. 전시회가
 // 다음 해 초라 항공권 등을 그 전 해 말에 미리 결제하는 경우, 실제 결제일(date)의 연도와
 // 이 경비가 귀속될 연도(fiscalYear)가 다를 수 있다. fiscalYear를 직접 지정해뒀으면 그 값을,
@@ -2654,7 +2665,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
     const mergedEntries = overseasTripDocs
       .flatMap((d) => (d.overseasTrip?.entries || []).map((e) => ({ entry: e, docDate: d.date })))
       .filter(({ entry, docDate }) => matchesYear(entry, docDate))
-      .sort((a, b) => (a.entry.date || '').localeCompare(b.entry.date || ''))
+      .sort((a, b) => compareOverseasTripEntries(a.entry, b.entry))
       .map(({ entry }, i) => ({ ...entry, id: `merged-${i}-${entry.id}` }));
     if (mergedEntries.length === 0) return;
 
@@ -5467,12 +5478,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
         // 비어 있는 항목은 기존 입력 순서를 유지한다(Array.sort는 안정 정렬). 날짜가 없는 항목은 맨 뒤.
         payload.overseasTrip = {
           ...payload.overseasTrip,
-          entries: [...payload.overseasTrip.entries].sort((a, b) => {
-            if (!a.date && !b.date) return 0;
-            if (!a.date) return 1;
-            if (!b.date) return -1;
-            return a.date.localeCompare(b.date);
-          }),
+          entries: [...payload.overseasTrip.entries].sort(compareOverseasTripEntries),
         };
         const total = payload.overseasTrip.entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
         payload.amount = String(total);
@@ -10080,7 +10086,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
                     )}
 
                     <div className="space-y-1.5">
-                      {(editingDoc.overseasTrip?.entries || []).map((e) => (
+                      {[...(editingDoc.overseasTrip?.entries || [])].sort(compareOverseasTripEntries).map((e) => (
                         <div key={e.id} className="bg-white border border-slate-200 rounded-lg p-2 space-y-1">
                           {e.sourceLabel && (
                             <span className="inline-flex items-center gap-1 text-[9px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5">
