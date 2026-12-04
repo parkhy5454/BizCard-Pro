@@ -2139,21 +2139,6 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
     return [...VEHICLE_FINE_DETAIL_PRESETS, ...Array.from(extra).sort((a, b) => a.localeCompare(b, 'ko'))];
   })();
 
-  // [추가] 해외 출장 경비 "지급구분"(카드명 등) - 회사마다 쓰는 법인카드 이름이 달라 고정
-  // 목록을 두지 않고, 이미 저장된 다른 해외 출장 경비 문서들에서 값을 모아 자동완성으로
-  // 보여준다(vehicleFineDetailOptions와 같은 방식).
-  const overseasTripPayDetailOptions = (() => {
-    const extra = new Set<string>();
-    docs.forEach((d) => {
-      if (d.category !== 'overseas_trip' || !d.overseasTrip) return;
-      d.overseasTrip.entries.forEach((e) => {
-        const t = (e.payDetail || '').trim();
-        if (t) extra.add(t);
-      });
-    });
-    return Array.from(extra).sort((a, b) => a.localeCompare(b, 'ko'));
-  })();
-
   const activeConfig = categories.find((c) => c.id === activeCategory) || categories[0];
 
   // [추가] 재직증명서를 새로 만드는 중에 신청일을 바꿔서 연도가 달라지면, 문서번호도
@@ -2274,6 +2259,18 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
     });
     return list;
   })();
+
+  // [추가] 해외 출장 경비 "지급구분" 드롭다운 - 경영지원 > 법인카드 관리에 등록된 카드들을 보여주고,
+  // 개인카드나 목록에 없는 것은 "직접 입력"으로 적을 수 있게 한다. 이전에 저장된 값도 목록에 합친다.
+  const overseasTripPayDetailPresets = (() => {
+    const list: string[] = [];
+    knownCorpCards.forEach((k) => {
+      const last4 = (k.cardNumber || '').replace(/\D/g, '').slice(-4);
+      list.push(last4 ? `${k.cardCompany} ${last4}` : k.cardCompany);
+    });
+    return Array.from(new Set(list));
+  })();
+  const [overseasPayDetailCustomIds, setOverseasPayDetailCustomIds] = useState<Set<string>>(() => new Set());
 
   const handleViewAllCorpCards = () => {
     const targetMonth = corpCardMergeMonth || corpCardMonths[0];
@@ -10217,12 +10214,41 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
                             </div>
                             <div className="flex-1 min-w-[110px]">
                               <label className="block text-[9px] text-slate-400 mb-0.5">지급구분 (카드명 등)</label>
-                              <SuggestTextInput
-                                options={overseasTripPayDetailOptions}
-                                value={e.payDetail || ''}
-                                onChange={(v) => updateOverseasTripEntry(e.id, { payDetail: v })}
-                                placeholder="예: 국민카드"
-                              />
+                              <select
+                                value={(() => {
+                                  const cur = e.payDetail || '';
+                                  if (overseasPayDetailCustomIds.has(e.id) || (cur && cur !== '개인카드' && !overseasTripPayDetailPresets.includes(cur))) return '__custom__';
+                                  return cur;
+                                })()}
+                                onChange={(ev) => {
+                                  const v = ev.target.value;
+                                  if (v === '__custom__') {
+                                    setOverseasPayDetailCustomIds((prev) => new Set(prev).add(e.id));
+                                    updateOverseasTripEntry(e.id, { payDetail: '' });
+                                    return;
+                                  }
+                                  setOverseasPayDetailCustomIds((prev) => { const n = new Set(prev); n.delete(e.id); return n; });
+                                  updateOverseasTripEntry(e.id, { payDetail: v });
+                                }}
+                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 text-[11px] text-slate-700 outline-none focus:border-indigo-500"
+                              >
+                                <option value="">선택</option>
+                                {overseasTripPayDetailPresets.map((p) => (
+                                  <option key={p} value={p}>{p}</option>
+                                ))}
+                                <option value="개인카드">개인카드</option>
+                                <option value="__custom__">직접 입력</option>
+                              </select>
+                              {(overseasPayDetailCustomIds.has(e.id) || (e.payDetail && e.payDetail !== '개인카드' && !overseasTripPayDetailPresets.includes(e.payDetail))) && (
+                                <input
+                                  type="text"
+                                  value={e.payDetail || ''}
+                                  onChange={(ev) => updateOverseasTripEntry(e.id, { payDetail: ev.target.value })}
+                                  placeholder="카드명 또는 사용자 직접 입력"
+                                  autoFocus
+                                  className="w-full mt-1 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 text-[11px] text-slate-700 outline-none focus:border-indigo-500"
+                                />
+                              )}
                             </div>
                           </div>
                           <input
