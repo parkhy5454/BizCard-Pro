@@ -7232,12 +7232,15 @@ function icsDateTime(dateStr: string, timeStr?: string): string {
   return `${y}${pad(m)}${pad(d)}T${pad(hh || 0)}${pad(mm || 0)}00`;
 }
 
-app.get('/api/worklogs/calendar.ics', (req, res) => {
+app.get('/api/worklogs/calendar.ics', async (req, res) => {
   const token = req.query.token as string;
   const user = token ? users.find(u => u.calendarFeedToken === token) : undefined;
   if (!user) return res.status(404).send('유효하지 않은 캘린더 구독 링크입니다.');
 
+  // [수정] 구독 피드 요청에는 로그인 헤더가 없어서, 공통 미들웨어는 사용자 본인의 스코프가
+  // 아니라 빈 기본 스코프만 불러온다. 그래서 여기서 사용자 스코프를 직접 로딩해야 일정이 나온다.
   const scopeId = scopeIdForUser(user);
+  await loadScopeFromSupabase(scopeId);
   const dbData = db[scopeId] || { dailyLogs: [], weeklyLogs: [] };
 
   const events: string[] = [];
