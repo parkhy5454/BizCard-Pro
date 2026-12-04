@@ -7249,8 +7249,11 @@ app.get('/api/worklogs/calendar.ics', (req, res) => {
       : (l.tasksToday && l.tasksToday.trim() ? [{ id: 'legacy', content: l.tasksToday }] : []);
     for (const t of entries) {
       if (!t.content || !t.content.trim()) continue;
-      const start = icsDateTime(l.date, t.startTime);
-      const end = icsDateTime(l.date, t.endTime || t.startTime);
+      // 항목마다 자기 시작/종료 날짜(startDate/endDate)가 있으면 그 날짜를 쓴다(캘린더 탭과 동일).
+      const entryStart = t.startDate || l.date;
+      const entryEnd = t.endDate || entryStart;
+      const start = icsDateTime(entryStart, t.startTime);
+      const end = icsDateTime(entryEnd, t.endTime || t.startTime);
       events.push([
         'BEGIN:VEVENT',
         `UID:daily-${l.id}-${t.id}@bizcard-pro`,
@@ -7280,8 +7283,10 @@ app.get('/api/worklogs/calendar.ics', (req, res) => {
 
       for (const t of entries) {
         if (!t.content || !t.content.trim()) continue;
-        const s = icsDateTime(dateStr, t.startTime);
-        const e = icsDateTime(dateStr, t.endTime || t.startTime);
+        const entryStart = t.startDate || dateStr;
+        const entryEnd = t.endDate || entryStart;
+        const s = icsDateTime(entryStart, t.startTime);
+        const e = icsDateTime(entryEnd, t.endTime || t.startTime);
         events.push([
           'BEGIN:VEVENT',
           `UID:weekly-${wl.id}-${key}-${t.id}@bizcard-pro`,
@@ -7399,8 +7404,8 @@ function collectCaldavEvents(scopeId: string) {
         uid,
         summary: `[업무일지] ${l.author || ''} ${t.content}`.trim(),
         description: t.content,
-        dtstart: icsDateTime(l.date, t.startTime),
-        dtend: icsDateTime(l.date, t.endTime || t.startTime),
+        dtstart: icsDateTime(t.startDate || l.date, t.startTime),
+        dtend: icsDateTime(t.endDate || t.startDate || l.date, t.endTime || t.startTime),
         etag: `"${icsUidEscape(uid)}-${(t.content || '').length}-${t.startTime || ''}-${t.endTime || ''}"`
       });
     }
@@ -7422,8 +7427,8 @@ function collectCaldavEvents(scopeId: string) {
           uid,
           summary: `[업무일지] ${wl.author || ''} ${t.content}`.trim(),
           description: t.content,
-          dtstart: icsDateTime(dateStr, t.startTime),
-          dtend: icsDateTime(dateStr, t.endTime || t.startTime),
+          dtstart: icsDateTime(t.startDate || dateStr, t.startTime),
+          dtend: icsDateTime(t.endDate || t.startDate || dateStr, t.endTime || t.startTime),
           etag: `"${icsUidEscape(uid)}-${(t.content || '').length}-${t.startTime || ''}-${t.endTime || ''}"`
         });
       }
