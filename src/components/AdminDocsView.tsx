@@ -185,16 +185,17 @@ const isOverseasTripCategoryCustom = (category: string): boolean => !(OVERSEAS_T
 // [추가] 해외 출장 경비 - "지급방법" 드롭다운 기본 항목.
 const OVERSEAS_TRIP_PAY_METHOD_PRESETS = ['신용카드', '현금'] as const;
 const isOverseasTripPayMethodCustom = (payMethod: string): boolean => !(OVERSEAS_TRIP_PAY_METHOD_PRESETS as readonly string[]).includes(payMethod);
-// [추가] 해외 출장 경비 항목 정렬: 날짜순, 같은 날짜는 시간순. 날짜·시간이 없는 항목은 뒤로 보낸다.
+// [추가] 해외 출장 경비 항목 정렬: 날짜 내림차순(최신 날짜가 위), 같은 날짜는 시간 내림차순(늦은 시간이 위).
+// 시각은 HH:MM 또는 HH:MM:SS 형태라 문자열 비교로 분·초까지 맞춰진다. 날짜·시간이 없는 항목은 뒤로 보낸다.
 const compareOverseasTripEntries = (a: { date?: string; time?: string }, b: { date?: string; time?: string }): number => {
   if (!a.date && b.date) return 1;
   if (a.date && !b.date) return -1;
-  const byDate = (a.date || '').localeCompare(b.date || '');
+  const byDate = (b.date || '').localeCompare(a.date || '');
   if (byDate !== 0) return byDate;
   if (!a.time && !b.time) return 0;
   if (!a.time) return 1;
   if (!b.time) return -1;
-  return a.time.localeCompare(b.time);
+  return b.time.localeCompare(a.time);
 };
 // [추가] 해외 출장 경비 - 항목이 "어느 해 출장 경비"로 잡힐지 판단하는 연도. 전시회가
 // 다음 해 초라 항공권 등을 그 전 해 말에 미리 결제하는 경우, 실제 결제일(date)의 연도와
