@@ -467,7 +467,13 @@ export const NearbyRadarMap: React.FC<Props> = ({ contacts, groups, onSelectCont
               className="w-full bg-white border border-slate-200 rounded-lg md:rounded-xl pl-8 md:pl-9 pr-3 h-9 text-xs md:text-sm text-slate-700 outline-none focus:border-indigo-500"
             />
           </div>
-          <span className="shrink-0 text-xs md:text-sm font-bold text-slate-600">검색</span>
+          <button
+            type="button"
+            onClick={() => handleSearchAddress()}
+            className="shrink-0 px-2 py-1 rounded-lg text-xs md:text-sm font-bold text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition-colors"
+          >
+            검색
+          </button>
         </div>
 
         <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
