@@ -221,9 +221,9 @@ export const NearbyRadarMap: React.FC<Props> = ({ contacts, groups, onSelectCont
       // 주소/회사명 단어 검색 결과 모드(keywordMatchIds)일 때는 반경 제한을 두지 않고
       // 매칭된 명함만 그대로 보여준다 — 좌표가 없어서 거리 계산이 안 되는 명함도 이
       // 방식이면 놓치지 않고 찾아낼 수 있다.
-      if (keywordMatchIds) return keywordMatchIds.includes(c.id);
-      // 좌표가 없는 명함은 주변 목록에서 숨긴다(거리를 알 수 없어 주변사람으로 보여줄 수 없음).
+      // 좌표가 없는 명함은 주변 목록에서 숨긴다(검색 결과 포함). 좌표 없는 명함은 상단의 "좌표 없는 명함" 버튼에서 따로 본다.
       if (!c.lat || !c.lng) return false;
+      if (keywordMatchIds) return keywordMatchIds.includes(c.id);
       // radiusKm이 0이면 "전체보기"로 취급해서 거리 제한 없이 다 보여준다.
       // 좌표가 없는 명함(distanceKm 9999)은 반경 필터를 걸어두면 자동으로 걸러진다.
       return radiusKm === 0 || c.distanceKm <= radiusKm;
