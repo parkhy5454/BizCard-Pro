@@ -478,6 +478,8 @@ export const NearbyRadarMap: React.FC<Props> = ({ contacts, groups, onSelectCont
 
         <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
 
+          {/* 좌표 없는 명함 버튼은 숨김 처리 (필요하면 false를 true로 바꾸면 다시 나온다) */}
+          {false && (
           <button
             onClick={handleShowFailures}
             disabled={isLoadingFailures}
@@ -486,6 +488,7 @@ export const NearbyRadarMap: React.FC<Props> = ({ contacts, groups, onSelectCont
             <MapPin className="w-3 h-3 md:w-3.5 md:h-3.5 shrink-0" />
             <span>{isLoadingFailures ? '불러오는 중...' : failureList ? '목록 닫기' : '좌표 없는 명함'}</span>
           </button>
+          )}
 
           <select
             value={radiusKm}
