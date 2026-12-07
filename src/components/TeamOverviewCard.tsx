@@ -105,7 +105,7 @@ export const TeamOverviewCard: React.FC<{ currentUserId: string }> = ({ currentU
               <th className="py-2 pr-3 font-semibold">직책</th>
               <th className="py-2 pr-3 font-semibold">권한</th>
               <th className="py-2 pr-3 font-semibold">상태</th>
-              <th className="py-2 pr-3 font-semibold text-right">명함 AI</th>
+              <th className="py-2 pr-3 font-semibold text-right">명함</th>
               <th className="py-2 font-semibold text-right">영수증</th>
             </tr>
           </thead>
