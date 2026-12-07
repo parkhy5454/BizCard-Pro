@@ -3998,6 +3998,12 @@ app.post('/api/billing/run-scheduled', async (req, res) => {
 const DAILY_SUMMARY_QUOTA = Number(process.env.GEMINI_DAILY_SUMMARY_QUOTA) || 3;
 
 async function runDailyCompanySummaryBatch(): Promise<{ scopesChecked: number; companiesUpdated: number; failed: number }> {
+  // [변경] 자동 배치는 기본적으로 꺼져 있다. Gemini는 사용자가 버튼을 눌렀을 때만 호출한다.
+  // 다시 켜려면 환경변수 AUTO_COMPANY_SUMMARY_ENABLED=true 를 설정한다.
+  if (process.env.AUTO_COMPANY_SUMMARY_ENABLED !== 'true') {
+    console.log('[회사요약 자동배치] 비활성화 상태(AUTO_COMPANY_SUMMARY_ENABLED!=true)라 건너뜁니다.');
+    return { scopesChecked: 0, companiesUpdated: 0, failed: 0 };
+  }
   if (!process.env.GEMINI_API_KEY) {
     console.log('[회사요약 자동배치] GEMINI_API_KEY가 없어 건너뜁니다.');
     return { scopesChecked: 0, companiesUpdated: 0, failed: 0 };
