@@ -555,7 +555,7 @@ export const Navigation: React.FC<Props> = ({
 
           {/* 2. 그룹 필터: 밑줄(파란 바) 방식의 탭 */}
           <div className="flex items-end gap-5 overflow-x-auto w-full pt-2 scrollbar-none border-b border-slate-200 md:border-0 md:py-3 md:gap-1.5 md:items-center">
-            <span className="text-xs text-slate-500 mr-1 hidden lg:inline font-medium">그룹:</span>
+            <span className="shrink-0 whitespace-nowrap text-xs text-slate-500 mr-1 hidden lg:inline font-medium">그룹:</span>
             <button
               onClick={() => setSelectedGroup('all')}
               className={`relative shrink-0 pt-1 pb-2.5 md:py-1 md:px-3 md:rounded-full text-base md:text-xs whitespace-nowrap font-bold transition-all ${
