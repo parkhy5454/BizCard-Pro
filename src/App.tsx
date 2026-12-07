@@ -909,6 +909,7 @@ export default function App() {
                 contacts={contacts}
                 groups={groups}
                 projects={projects}
+                onAddCallHistory={handleAddCallHistory}
                 currentUser={currentUser}
                 onSelectContact={(c) => {
                   setDetailModalTab('info');

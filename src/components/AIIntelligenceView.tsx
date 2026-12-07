@@ -15,6 +15,7 @@ interface Props {
   onSelectContact?: (contact: BusinessCard) => void;
   onNavigateToProjects?: () => void;
   onOpenProject?: (projectId: string) => void;
+  onAddCallHistory?: (contactId: string, record: { type: 'incoming' | 'outgoing' | 'missed'; note?: string }) => void;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -96,7 +97,7 @@ const AiAnalysisPanel: React.FC<{ label: string; endpoint: string; payload: Reco
 // (명함/프로젝트/업무일지)를 규칙 기반으로 분석해서 보여주므로 AI 호출이 전혀 없고, "기업
 // 인텔리전스"만 회사 캐시 테이블(company)을 조회/검색한다 — 하루 검색 할당량을 아끼기 위해
 // 꼭 필요한 곳에만 AI를 쓴다.
-export const AIIntelligenceView: React.FC<Props> = ({ contacts, groups, projects, currentUser, onSelectContact, onNavigateToProjects, onOpenProject }) => {
+export const AIIntelligenceView: React.FC<Props> = ({ contacts, groups, projects, currentUser, onSelectContact, onNavigateToProjects, onOpenProject, onAddCallHistory }) => {
   const [activeSubTab, setActiveSubTab] = useState<'briefing' | 'company' | 'relationship'>('briefing');
 
   // [추가] "기업 인텔리전스"/"관계·영업 인텔리전스" 두 탭에서만 (1) 우리 회사 자신과
@@ -159,7 +160,7 @@ export const AIIntelligenceView: React.FC<Props> = ({ contacts, groups, projects
       )}
       {activeSubTab === 'company' && <CompanyIntelligenceTab contacts={externalContacts} onSelectContact={onSelectContact} />}
       {activeSubTab === 'relationship' && (
-        <RelationshipIntelligenceTab contacts={externalContacts} allContacts={contacts} projects={projects} onSelectContact={onSelectContact} onNavigateToProjects={onNavigateToProjects} onOpenProject={onOpenProject} />
+        <RelationshipIntelligenceTab contacts={externalContacts} allContacts={contacts} projects={projects} onSelectContact={onSelectContact} onNavigateToProjects={onNavigateToProjects} onOpenProject={onOpenProject} onAddCallHistory={onAddCallHistory} />
       )}
     </div>
   );
@@ -651,6 +652,7 @@ const CompanyIntelligenceTab: React.FC<{ contacts: BusinessCard[]; onSelectConta
 // 3) 관계·영업 인텔리전스
 // ============================================================
 const RelationshipIntelligenceTab: React.FC<{
+  onAddCallHistory?: (contactId: string, record: { type: 'incoming' | 'outgoing' | 'missed'; note?: string }) => void;
   contacts: BusinessCard[];
   // [추가] "아직 명함이 없는 프로젝트 참여사" 판단용 - 그룹 제외 등으로 걸러지지 않은 전체
   // 명함 목록. 안 넘겨주면 걸러진 contacts로 대체(오탐 가능성은 있지만 동작은 함).
@@ -660,7 +662,7 @@ const RelationshipIntelligenceTab: React.FC<{
   onNavigateToProjects?: () => void;
   // [추가] "아직 명함이 없는 프로젝트 참여사" 목록에서 해당 프로젝트로 바로 이동하기 위한 콜백
   onOpenProject?: (projectId: string) => void;
-}> = ({ contacts, allContacts, projects, onSelectContact, onNavigateToProjects, onOpenProject }) => {
+}> = ({ contacts, allContacts, projects, onSelectContact, onNavigateToProjects, onOpenProject , onAddCallHistory }) => {
   // [수정] 예전에는 여기 AI Intelligence 탭에서 건별로 해제한 거래처를 CardGrid("전체
   // 명함")와 섞이지 않도록 별도의 localStorage 키로 관리했다. 하지만 그 때문에 한쪽
   // 화면에서 해제해도 다른 화면에는 반영되지 않아, 은행·보증·보험·컨설팅·인증·연구소·협회처럼
@@ -844,7 +846,7 @@ const RelationshipIntelligenceTab: React.FC<{
                   </button>
                   {insight.contact.phoneMobile && (
                     <>
-                      <a href={`tel:${insight.contact.phoneMobile}`} className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-[11px] font-bold flex items-center gap-1">
+                      <a href={`tel:${insight.contact.phoneMobile}`} onClick={() => onAddCallHistory?.(insight.contact.id, { type: 'outgoing', note: '(자동 기록) 전화 버튼을 눌러 발신을 시도했습니다.' })} className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-[11px] font-bold flex items-center gap-1">
                         <Phone className="w-3 h-3" /> 전화
                       </a>
                       <a href={`sms:${insight.contact.phoneMobile}`} className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-[11px] font-bold">

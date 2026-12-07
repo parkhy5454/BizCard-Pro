@@ -738,7 +738,7 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
                       <div className="flex items-center gap-2 py-1.5">
                         <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                         <span className="text-slate-500 w-12 font-medium">핸드폰:</span>
-                        <a href={`tel:${contact.phoneMobile}`} onClick={(e) => e.stopPropagation()} className="font-mono text-slate-800 font-semibold underline decoration-slate-300 underline-offset-2 active:text-emerald-600">{contact.phoneMobile}</a>
+                        <a href={`tel:${contact.phoneMobile}`} onClick={(e) => { e.stopPropagation(); onAddCallHistory?.(contact.id, { type: 'outgoing', note: '(자동 기록) 번호를 눌러 발신을 시도했습니다.' }); }} className="font-mono text-slate-800 font-semibold underline decoration-slate-300 underline-offset-2 active:text-emerald-600">{contact.phoneMobile}</a>
                       </div>
                     )}
 
@@ -746,7 +746,7 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
                       <div className="flex items-center gap-2 py-1.5">
                         <Building2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                         <span className="text-slate-500 w-12 font-medium">사무실:</span>
-                        <a href={`tel:${contact.phoneOffice}`} onClick={(e) => e.stopPropagation()} className="font-mono text-slate-700 underline decoration-slate-300 underline-offset-2 active:text-blue-600">{contact.phoneOffice}</a>
+                        <a href={`tel:${contact.phoneOffice}`} onClick={(e) => { e.stopPropagation(); onAddCallHistory?.(contact.id, { type: 'outgoing', note: '(자동 기록) 회사 번호를 눌러 발신을 시도했습니다.' }); }} className="font-mono text-slate-700 underline decoration-slate-300 underline-offset-2 active:text-blue-600">{contact.phoneOffice}</a>
                       </div>
                     )}
 
