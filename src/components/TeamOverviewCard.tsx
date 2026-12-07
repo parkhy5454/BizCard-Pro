@@ -117,7 +117,7 @@ export const TeamOverviewCard: React.FC<{ currentUserId: string }> = ({ currentU
                 <td className="py-2 pr-3 text-slate-600">{m.role === 'admin' ? '관리자' : '멤버'}</td>
                 <td className="py-2 pr-3">
                   <span className={m.approvalStatus === 'pending' ? 'text-rose-600 font-semibold' : 'text-emerald-700'}>
-                    {m.approvalStatus === 'pending' ? '승인 대기' : '승인됨'}
+                    {m.approvalStatus === 'pending' ? '승인 대기' : '승인'}
                   </span>
                 </td>
                 <td className="py-2 pr-3 text-right text-slate-900">{m.aiCardUsed}/{lim.card}</td>
