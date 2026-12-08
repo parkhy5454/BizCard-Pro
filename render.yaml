@@ -19,3 +19,19 @@ services:
       sizeGB: 1
     healthCheckPath: /
     autoDeploy: true
+  - type: cron
+    name: bizcard-weekly-projects
+    runtime: node
+    region: singapore
+    schedule: "0 11 * * 0"
+    buildCommand: node --version
+    startCommand: node scripts/weekly-research.mjs
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PROJECT_IMPORT_TOKEN
+        sync: false
+      - key: BIZCARD_URL
+        sync: false
+      - key: PROJECT_MIN_AREA
+        value: "3000"
