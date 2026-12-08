@@ -101,6 +101,14 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
   const [expandedCallsId, setExpandedCallsId] = useState<string | null>(null);
   const [expandedNavId, setExpandedNavId] = useState<string | null>(null);
   const [cardImageSide, setCardImageSide] = useState<Record<string, 'front' | 'back'>>({});
+  // [추가] 명함 보기 방식: 옆으로 넘겨보기(carousel) / 목록 보기(list). 마지막 선택을 기기에 기억한다.
+  const [cardViewMode, setCardViewMode] = useState<'carousel' | 'list'>(() => {
+    try { return localStorage.getItem('bizcard_card_view_mode') === 'list' ? 'list' : 'carousel'; } catch { return 'carousel'; }
+  });
+  const changeCardViewMode = (mode: 'carousel' | 'list') => {
+    setCardViewMode(mode);
+    try { localStorage.setItem('bizcard_card_view_mode', mode); } catch { /* 저장 불가 환경은 무시 */ }
+  };
   const todayStr = getTodayLocalStr();
   // [추가] 목록 카드의 "다이렉트 액션" 중 "전달하기"/"앱 추천하기"는 눌렀을 때 잠깐
   // "복사되었습니다" 같은 피드백을 보여주는데, 카드마다 독립적으로 표시되도록 어느
@@ -566,8 +574,55 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
         </div>
       ) : (
         <>
-          {/* 차량 운행기록과 같은 방식의 안내: 총 개수 + 옆으로 밀어서 보기 */}
+          {/* 보기 방식 전환: 옆으로 넘겨보기 / 목록 보기 */}
           <div className="flex items-center justify-between px-1 mb-2 text-xs">
+            <span className="text-slate-500 font-semibold">총 {contacts.length}명의 명함</span>
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => changeCardViewMode('carousel')}
+                className={`px-3 py-1 rounded-lg font-bold transition-colors ${cardViewMode === 'carousel' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-700'}`}
+              >
+                넘겨보기
+              </button>
+              <button
+                type="button"
+                onClick={() => changeCardViewMode('list')}
+                className={`px-3 py-1 rounded-lg font-bold transition-colors ${cardViewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-700'}`}
+              >
+                목록 보기
+              </button>
+            </div>
+          </div>
+
+          {/* 목록 보기: 세로로 쭉 보고 골라서 열기 */}
+          {cardViewMode === 'list' && (
+            <div className="space-y-2 pb-4">
+              {visibleContacts.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => onSelectContact(c)}
+                  className="w-full flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-3 text-left hover:shadow-md hover:border-indigo-300 transition-all"
+                >
+                  <div className="w-20 h-12 rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 flex items-center justify-center">
+                    {getContactImageProxyUrl(c, 'front') ? (
+                      <img src={getContactImageProxyUrl(c, 'front')} alt="" referrerPolicy="no-referrer" className="w-full h-full object-contain" />
+                    ) : (
+                      <span className="text-[10px] text-slate-400">이미지 없음</span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-bold text-slate-900 truncate">{c.name}</div>
+                    <div className="text-xs text-slate-500 truncate">{[c.title, c.company].filter(Boolean).join(' · ')}</div>
+                  </div>
+                  <div className="text-[11px] text-slate-400 shrink-0 hidden sm:block">{c.phoneMobile || c.phoneOffice || ''}</div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between px-1 mb-2 text-xs" style={cardViewMode === 'list' ? { display: 'none' } : undefined}>
             <span className="text-slate-500 font-semibold">총 {contacts.length}명의 명함</span>
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="text-blue-500 font-semibold">옆으로 밀어서 보기</span>
@@ -591,7 +646,7 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
               </button>
             </div>
           </div>
-          <div className="relative group/slider w-full">
+          <div className="relative group/slider w-full" style={cardViewMode === 'list' ? { display: 'none' } : undefined}>
         {/* 가로 스크롤 카드 컨테이너 */}
         <div
           ref={scrollRef}
