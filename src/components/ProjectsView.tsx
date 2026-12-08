@@ -4467,6 +4467,19 @@ export const ProjectsView: React.FC<Props> = ({
                                 </option>
                               ))}
                             </select>
+                            <div className="mt-1.5 flex items-center gap-1.5">
+                              <span className="text-[10px] text-slate-500 font-bold whitespace-nowrap">직접 입력</span>
+                              <input
+                                type="number"
+                                min={1}
+                                step={1}
+                                value={meetingDegree || ''}
+                                onChange={(e) => { const n = parseInt(e.target.value, 10); if (!Number.isNaN(n) && n >= 1) setMeetingDegree(n); }}
+                                placeholder="차수"
+                                className="w-20 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 outline-none focus:border-indigo-500"
+                              />
+                              <span className="text-[10px] text-slate-500">차</span>
+                            </div>
                           </div>
 
                           {/* 미팅일자 */}
@@ -5766,6 +5779,22 @@ export const ProjectsView: React.FC<Props> = ({
                         </option>
                       ))}
                     </select>
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      <span className="text-[10px] text-slate-500 font-bold whitespace-nowrap">직접 입력</span>
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={fu.meetingDegree || ''}
+                        onChange={(e) => {
+                          const n = parseInt(e.target.value, 10);
+                          if (!Number.isNaN(n) && n >= 1) setEditingFollowup({ ...editingFollowup, followup: { ...fu, meetingDegree: n } });
+                        }}
+                        placeholder="차수"
+                        className="w-20 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-700 outline-none focus:border-indigo-500"
+                      />
+                      <span className="text-[10px] text-slate-500">차</span>
+                    </div>
                   </div>
                   <div className="w-full lg:w-1/3">
                     <label className="block text-slate-600 font-semibold mb-1">미팅일자</label>
