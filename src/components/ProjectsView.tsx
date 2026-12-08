@@ -1250,6 +1250,12 @@ export const ProjectsView: React.FC<Props> = ({
 
   // 음성 재생 시뮬레이션 상태
   const [playingVoiceId, setPlayingVoiceId] = useState<string | null>(null);
+  // [추가] 실제 음성 녹음 저장용: 녹음기, 녹음 조각, 마이크 스트림, 재생용 audio 요소
+  const voiceRecorderRef = React.useRef<MediaRecorder | null>(null);
+  const voiceChunksRef = React.useRef<Blob[]>([]);
+  const voiceStreamRef = React.useRef<MediaStream | null>(null);
+  const voiceAudioRefs = React.useRef<Record<string, HTMLAudioElement | null>>({});
+  const VOICE_MAX_BYTES = 4 * 1024 * 1024; // 약 3분 분량 (초과하면 음성은 저장하지 않고 텍스트만 남김)
   const [playbackProgress, setPlaybackProgress] = useState<{ [key: string]: number }>({});
 
   const [recognition, setRecognition] = useState<SpeechRecognitionLike | null>(null);
@@ -1298,7 +1304,7 @@ export const ProjectsView: React.FC<Props> = ({
   // 음성 재생 바 시뮬레이션
   useEffect(() => {
     let playTimer: ReturnType<typeof setInterval> | undefined;
-    if (playingVoiceId) {
+    if (playingVoiceId && !voiceAudioRefs.current[playingVoiceId]) {
       playTimer = setInterval(() => {
         setPlaybackProgress(prev => {
           const current = prev[playingVoiceId] || 0;
@@ -1348,10 +1354,26 @@ export const ProjectsView: React.FC<Props> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expandedId]);
 
+  const startRealVoiceCapture = async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voiceStreamRef.current = stream;
+      voiceChunksRef.current = [];
+      const rec = new MediaRecorder(stream);
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) voiceChunksRef.current.push(ev.data); };
+      rec.start();
+      voiceRecorderRef.current = rec;
+    } catch (e) {
+      console.warn('음성 녹음 시작 실패(마이크 권한 등):', e);
+    }
+  };
+
   const startRecording = () => {
     setIsRecording(true);
     setRecordingSeconds(0);
     setVoiceAttached(false);
+    startRealVoiceCapture();
     
     if (recognition) {
       try {
@@ -1372,24 +1394,43 @@ export const ProjectsView: React.FC<Props> = ({
       }
     }
     
-    setVoiceAttached(true);
     const m = Math.floor(recordingSeconds / 60);
     const s = recordingSeconds % 60;
     const durStr = `${m}:${s < 10 ? '0' + s : s}`;
     setAttachedVoiceDuration(durStr === '0:00' ? '0:06' : durStr);
-    
-    // 만약 타이핑된 텍스트가 없고, 음성인식도 안되었다면, 미팅 맥락에 맞는 시뮬레이션 한국어 텍스트 제공
-    if (!meetingContent.trim()) {
-      const sampleTranscripts = [
-        "오늘 미팅 진행했습니다. 전체적인 비즈니스 요건에 대해 설명했고 담당 임원분께 긍정적인 평가를 받았습니다.",
-        "스펙 사양과 공급 계약 조건에 대해 자세히 협의를 마쳤습니다. 다음 미팅에서 구체적인 계약 초안 일정을 정하기로 했습니다.",
-        "시스템 연동 방안에 대해 양사 개발팀과 세부 조율을 완료했습니다. 후속 검토 결과가 고무적입니다."
-      ];
-      const randomText = sampleTranscripts[Math.floor(Math.random() * sampleTranscripts.length)];
-      setMeetingContent(randomText);
+
+    // [변경] 가짜 샘플 문장을 넣지 않는다. 실제 녹음 파일을 저장하고, 저장에 성공했을 때만 음성 첨부로 표시한다.
+    const stopStream = () => {
+      voiceStreamRef.current?.getTracks().forEach((t) => t.stop());
+      voiceStreamRef.current = null;
+    };
+    const rec = voiceRecorderRef.current;
+    if (rec && rec.state !== 'inactive') {
+      rec.onstop = () => {
+        const blob = new Blob(voiceChunksRef.current, { type: rec.mimeType || 'audio/webm' });
+        voiceRecorderRef.current = null;
+        stopStream();
+        if (blob.size === 0) { setVoiceAttached(false); setAttachedVoiceUrl(''); return; }
+        if (blob.size > VOICE_MAX_BYTES) {
+          alert('음성 메모가 너무 길어 저장하지 않았습니다 (3분 이내 권장). 텍스트 메모는 그대로 저장됩니다.');
+          setVoiceAttached(false);
+          setAttachedVoiceUrl('');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          setAttachedVoiceUrl(String(reader.result));
+          setVoiceAttached(true);
+        };
+        reader.readAsDataURL(blob);
+      };
+      rec.stop();
+    } else {
+      stopStream();
+      voiceRecorderRef.current = null;
+      setVoiceAttached(false);
+      setAttachedVoiceUrl('');
     }
-    
-    setAttachedVoiceUrl('simulated-voice-memo');
   };
 
   // [수정] AI 회의록 자동화: 음성 인식으로 두서없이 받아적힌 meetingContent를 AI에게 보내
@@ -4942,13 +4983,37 @@ export const ProjectsView: React.FC<Props> = ({
                                 {/* 음성메모가 있을 경우 재생 플레이어 렌더링 */}
                                 {fu.hasVoice && (
                                   <div className="p-3 bg-slate-100 border border-slate-200 rounded-xl max-w-sm space-y-2 mt-1" onClick={(e) => e.stopPropagation()}>
+                                    {fu.voiceUrl && fu.voiceUrl.startsWith('data:') && (
+                                      <audio
+                                        ref={(el) => { voiceAudioRefs.current[fu.id] = el; }}
+                                        src={fu.voiceUrl}
+                                        preload="metadata"
+                                        className="hidden"
+                                        onTimeUpdate={(ev) => {
+                                          const a = ev.currentTarget;
+                                          const pct = a.duration ? (a.currentTime / a.duration) * 100 : 0;
+                                          setPlaybackProgress((prev) => ({ ...prev, [fu.id]: pct }));
+                                        }}
+                                        onEnded={() => {
+                                          setPlayingVoiceId(null);
+                                          setPlaybackProgress((prev) => ({ ...prev, [fu.id]: 0 }));
+                                        }}
+                                      />
+                                    )}
                                     <div className="flex items-center gap-3">
                                       <button
                                         type="button"
                                         onClick={() => {
+                                          const audioEl = voiceAudioRefs.current[fu.id];
                                           if (playingVoiceId === fu.id) {
+                                            audioEl?.pause();
                                             setPlayingVoiceId(null);
                                           } else {
+                                            (Object.values(voiceAudioRefs.current) as (HTMLAudioElement | null)[]).forEach((a) => a?.pause());
+                                            if (audioEl) {
+                                              audioEl.currentTime = 0;
+                                              audioEl.play().catch(() => alert('음성 메모를 재생할 수 없습니다.'));
+                                            }
                                             setPlayingVoiceId(fu.id);
                                           }
                                         }}
