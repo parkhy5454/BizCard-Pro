@@ -2303,7 +2303,7 @@ export const ProjectsView: React.FC<Props> = ({
     return { degree: 1, type: 'meeting' };
   };
 
-  // 드롭다운에 보여줄 차수 목록: 이미 쓰인 차수 + 앞으로 선택 가능한 여유분(10개)까지 생성
+  // 드롭다운에 보여줄 차수 목록: 이미 쓰인 차수 + 앞으로 선택 가능한 여유분까지 생성
   const buildMeetingSequenceOptions = (followUps: ProjectFollowUp[]): { degree: number; type: 'meeting' | 'followup'; label: string; used: boolean }[] => {
     const used = new Set(
       followUps
@@ -2311,7 +2311,8 @@ export const ProjectsView: React.FC<Props> = ({
         .map((f) => `${f.meetingDegree}-${f.meetingType || 'meeting'}`)
     );
     const maxUsedDegree = followUps.reduce((max, f) => Math.max(max, f.meetingDegree || 0), 0);
-    const upperBound = Math.max(maxUsedDegree + 10, 10);
+    // [변경] 기본 목록을 10차에서 끊지 않도록 최소 30차까지 보여준다 (이미 쓴 차수 + 앞으로 10개 여유)
+    const upperBound = Math.max(maxUsedDegree + 10, 30);
     const options: { degree: number; type: 'meeting' | 'followup'; label: string; used: boolean }[] = [];
     for (let degree = 1; degree <= upperBound; degree++) {
       (['meeting', 'followup'] as const).forEach((type) => {
