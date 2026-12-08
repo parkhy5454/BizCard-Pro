@@ -11,6 +11,8 @@ import swaggerUi from 'swagger-ui-express';
 import swaggerJsdoc from 'swagger-jsdoc';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import { pool as projectImportPool } from './src/db/neonStore.js';
+import { weeklyImport } from './scripts/weekly-import.mjs';
 import { GoogleGenAI } from '@google/genai';
 import vision from '@google-cloud/vision';
 import * as XLSX from 'xlsx';
@@ -699,6 +701,23 @@ app.use(async (req, res, next) => {
 // 로그인하지 않은 요청은 세션이 없어서 공용 'default' 영역으로 연결되는데, 그곳의
 // 명함·프로젝트 등을 익명으로 수정·삭제할 수 있었다. 여기서 한 번에 막는다.
 // 인증(/api/auth/*)과 서버 예약 작업(CRON_SECRET으로 따로 검증)만 예외로 둔다.
+app.post('/api/weekly-projects/import', weeklyImport({
+  pool: projectImportPool,
+  targetScope: () => {
+    const email = process.env.PROJECT_IMPORT_ACCOUNT_EMAIL?.trim().toLowerCase();
+    const user = email && users.find(u => u.email?.toLowerCase() === email &&
+      u.approvalStatus !== 'pending' && isEmailVerified(u.emailVerified));
+    return user ? scopeIdForUser(user) : undefined;
+  },
+  onCommit: (scope: string, changes: Map<string, Project>) => {
+    const cached = db[scope];
+    if (!cached || !changes.size) return;
+    const ids = new Set(cached.projects.map(p => p.id));
+    cached.projects = [...Array.from(changes.values()).filter(p => !ids.has(p.id)),
+      ...cached.projects.map(p => changes.get(p.id) || p)];
+  }
+}));
+
 const PUBLIC_MUTATION_PREFIXES = ['/api/auth/', '/api/billing/run-scheduled'];
 app.use((req, res, next) => {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
