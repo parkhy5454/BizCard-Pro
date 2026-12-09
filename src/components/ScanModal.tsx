@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { FileDropZone } from './FileDropZone.js';
 import { useDraftAutosave } from '../hooks/useDraftAutosave.js';
 import { DraftPromptBanner } from './DraftPromptBanner.js';
 import { X, Mic, CheckCircle2, Sparkles, Building2, Camera, AlertTriangle, Trash2, Layers, ArrowLeft, Check } from 'lucide-react';
@@ -120,17 +121,20 @@ export const ScanModal: React.FC<Props> = ({ groups, onCreateGroup, contacts, on
   const [isBatchScanning, setIsBatchScanning] = useState<boolean>(false);
   const [batchScanProgress, setBatchScanProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
 
-  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>, side: 'front' | 'back') => {
-    const file = e.target.files?.[0];
+  const loadScanFile = (file: File, side: 'front' | 'back') => {
     if (!file) return;
-
     const reader = new FileReader();
     reader.onload = () => {
       const raw = reader.result as string;
       setCropTarget({ side, rawImage: raw });
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>, side: 'front' | 'back') => {
+    const file = e.target.files?.[0];
     e.target.value = '';
+    if (file) loadScanFile(file, side);
   };
 
   const handleStartOCR = async () => {
@@ -799,8 +803,9 @@ export const ScanModal: React.FC<Props> = ({ groups, onCreateGroup, contacts, on
                   </div>
 
                   {scanSide === 'front' ? (
-                    <div>
-                      <div className="aspect-video w-full rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-500/60 bg-white flex flex-col items-center justify-center relative overflow-hidden transition-all group">
+                    <FileDropZone onFiles={(fs) => { if (fs[0]) loadScanFile(fs[0], 'front'); }}>
+                      {(isDragOver) => (
+                      <div className={`aspect-video w-full rounded-2xl border-2 border-dashed bg-white flex flex-col items-center justify-center relative overflow-hidden transition-all group ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-blue-500/60'}`}>
                         {frontImg ? (
                           <>
                             <img src={frontImg} alt="앞면 미리보기" className="w-full h-full object-cover" />
@@ -829,10 +834,12 @@ export const ScanModal: React.FC<Props> = ({ groups, onCreateGroup, contacts, on
                           </div>
                         )}
                       </div>
-                    </div>
+                      )}
+                    </FileDropZone>
                   ) : (
-                    <div>
-                      <div className="aspect-video w-full rounded-2xl border-2 border-dashed border-slate-200 hover:border-slate-600 bg-white/30 flex flex-col items-center justify-center relative overflow-hidden transition-all group">
+                    <FileDropZone onFiles={(fs) => { if (fs[0]) loadScanFile(fs[0], 'back'); }}>
+                      {(isDragOver) => (
+                      <div className={`aspect-video w-full rounded-2xl border-2 border-dashed bg-white/30 flex flex-col items-center justify-center relative overflow-hidden transition-all group ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-slate-600'}`}>
                         {backImg ? (
                           <>
                             <img src={backImg} alt="뒷면 미리보기" className="w-full h-full object-cover" />
@@ -861,7 +868,8 @@ export const ScanModal: React.FC<Props> = ({ groups, onCreateGroup, contacts, on
                           </div>
                         )}
                       </div>
-                    </div>
+                      )}
+                    </FileDropZone>
                   )}
                 </div>
               </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FileDropZone } from './FileDropZone.js';
 import { createPortal } from 'react-dom';
 import * as XLSX from 'xlsx';
 import { Plus, X, Trash2, Edit2, Paperclip, Download, FileText, Search, ShieldAlert, Printer, Percent, Calculator, RefreshCw, Upload, Car, Check, Sparkles, Eye, ChevronDown, Camera } from 'lucide-react';
@@ -1085,10 +1086,14 @@ const InventoryPanel = ({ docs, userId, onSaved, onPrint }: { docs: AdminDoc[]; 
   const attachNode = (r: InvRow) => (
     <div className="flex flex-col items-center gap-1 min-w-[96px]">
       <div className="flex items-center gap-1">
-        <label title="파일 선택" className="p-1 rounded bg-slate-50 border border-slate-200 text-slate-500 cursor-pointer">
-          <Paperclip className="w-3.5 h-3.5" />
-          <input type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={(e) => { const list: File[] = e.target.files ? Array.from(e.target.files) : []; e.target.value = ''; attachTo(r.id, list); }} />
-        </label>
+        <FileDropZone onFiles={(list) => attachTo(r.id, list)}>
+          {(isDragOver) => (
+            <label title="파일 선택 또는 끌어다 놓기" className={`p-1 rounded border cursor-pointer ${isDragOver ? 'bg-indigo-50 border-indigo-400 text-indigo-500' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
+              <Paperclip className="w-3.5 h-3.5" />
+              <input type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={(e) => { const list: File[] = e.target.files ? Array.from(e.target.files) : []; e.target.value = ''; attachTo(r.id, list); }} />
+            </label>
+          )}
+        </FileDropZone>
         <label title="사진 찍기" className="p-1 rounded bg-slate-50 border border-slate-200 text-slate-500 cursor-pointer">
           <Camera className="w-3.5 h-3.5" />
           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const list: File[] = e.target.files ? Array.from(e.target.files) : []; e.target.value = ''; attachTo(r.id, list); }} />
@@ -3578,8 +3583,13 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
 
   const handleFileAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files || !files.length || !editingDoc) return;
-    Array.from(files).forEach((file: File) => {
+    if (files && files.length) addFilesToEditingDoc(Array.from(files));
+    e.target.value = '';
+  };
+
+  const addFilesToEditingDoc = (files: File[]) => {
+    if (!files.length || !editingDoc) return;
+    files.forEach((file: File) => {
       const reader = new FileReader();
       reader.onload = () => {
         const att: ProjectFollowUpAttachment = {
@@ -3592,7 +3602,6 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
       };
       reader.readAsDataURL(file);
     });
-    e.target.value = '';
   };
 
   const removeAttachment = (attId: string) => {
@@ -12014,11 +12023,15 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
                   </div>
                   {activeCategory === 'gyeongjosa' ? (
                     <div className="grid grid-cols-2 gap-2">
-                      <label className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">
-                        <Paperclip className="w-4 h-4" />
-                        파일 선택
-                        <input type="file" multiple accept="image/*,application/pdf" onChange={handleFileAttach} className="hidden" />
-                      </label>
+                      <FileDropZone onFiles={addFilesToEditingDoc} className="col-span-2">
+                        {(isDragOver) => (
+                          <label className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-dashed text-sm cursor-pointer ${isDragOver ? 'bg-indigo-50 border-indigo-400 text-indigo-600' : 'bg-slate-50 border-slate-300 text-slate-600 hover:bg-slate-100'}`}>
+                            <Paperclip className="w-4 h-4" />
+                            {isDragOver ? '여기에 놓으면 첨부됩니다' : '파일 선택 또는 끌어다 놓기'}
+                            <input type="file" multiple accept="image/*,application/pdf" onChange={handleFileAttach} className="hidden" />
+                          </label>
+                        )}
+                      </FileDropZone>
                       <label className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">
                         <Camera className="w-4 h-4" />
                         사진 찍기
@@ -12026,11 +12039,15 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
                       </label>
                     </div>
                   ) : (
-                  <label className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 hover:bg-slate-100 cursor-pointer">
-                    <Paperclip className="w-3.5 h-3.5" />
-                    파일 선택 (PDF, 이미지 등 여러 개 가능)
-                    <input type="file" multiple onChange={handleFileAttach} className="hidden" />
-                  </label>
+                  <FileDropZone onFiles={addFilesToEditingDoc}>
+                    {(isDragOver) => (
+                      <label className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-dashed text-xs cursor-pointer ${isDragOver ? 'bg-indigo-50 border-indigo-400 text-indigo-600' : 'bg-slate-50 border-slate-300 text-slate-500 hover:bg-slate-100'}`}>
+                        <Paperclip className="w-3.5 h-3.5" />
+                        {isDragOver ? '여기에 놓으면 첨부됩니다' : '파일 선택 또는 끌어다 놓기 (PDF, 이미지 등 여러 개 가능)'}
+                        <input type="file" multiple onChange={handleFileAttach} className="hidden" />
+                      </label>
+                    )}
+                  </FileDropZone>
                   )}
                 </div>
               </div>

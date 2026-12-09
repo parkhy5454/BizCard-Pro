@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import { FileDropZone } from './FileDropZone.js';
 import { useDraftAutosave } from '../hooks/useDraftAutosave.js';
 import { DraftPromptBanner } from './DraftPromptBanner.js';
 import { X, Upload, ScanLine, CheckCircle2, Sparkles, DollarSign, Calendar, Landmark, Tag, FileText, Camera } from 'lucide-react';
@@ -85,7 +86,9 @@ export const ReceiptScanModal: React.FC<Props> = ({ expenseType, onClose, onScan
     setIsDragOver(true);
   };
 
-  const handleDragLeave = () => {
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    // 자식 요소 위로 옮겨갈 때 강조가 깜빡이지 않도록, 영역 밖으로 나갔을 때만 해제
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     setIsDragOver(false);
   };
 

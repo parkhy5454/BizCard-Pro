@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { FileDropZone } from './FileDropZone.js';
 import { makePageCutter, drawTableEdgeLines } from '../sheetExport.js';
 import { useDraftAutosave } from '../hooks/useDraftAutosave.js';
 import { Briefcase, Plus, Calendar, DollarSign, Users, CheckCircle2, Circle, Clock, ChevronDown, ChevronUp, Trash2, Tag, Edit2, Mic, Volume2, Play, Pause, User, Music, Activity, Headphones, AlertTriangle, Sparkles, Paperclip, Download, FileText, Search, Receipt, Camera, X, Printer, FileSpreadsheet, ArrowDownUp } from 'lucide-react';
@@ -2334,7 +2335,7 @@ export const ProjectsView: React.FC<Props> = ({
   }, [expandedId]);
 
   // 파일을 base64로 읽어서 첨부파일 목록에 추가 (제안서, 견적서, 발송자료 등)
-  const readFilesAsAttachments = (files: FileList, onAdd: (att: ProjectFollowUpAttachment) => void) => {
+  const readFilesAsAttachments = (files: FileList | File[], onAdd: (att: ProjectFollowUpAttachment) => void) => {
     // [수정] 특히 아이폰/아이패드에서 용량이 큰 PPT/엑셀 파일을 그대로 base64로 읽으면
     // 메모리 부담으로 브라우저가 멈추거나 업로드가 조용히 실패하는 경우가 있어서,
     // 20MB가 넘는 파일은 미리 안내하고 건너뛴다.
@@ -4787,19 +4788,23 @@ export const ProjectsView: React.FC<Props> = ({
                           <label className="block text-[10px] text-slate-500 font-bold flex items-center gap-1">
                             <Paperclip className="w-3 h-3" /> 첨부파일 (제안서, 견적서, 발송자료 등)
                           </label>
-                          <label className="flex items-center justify-center gap-1.5 border border-dashed border-slate-200 rounded-xl py-2.5 cursor-pointer hover:border-indigo-500 text-slate-400 hover:text-indigo-400 text-[11px] font-semibold transition-colors">
-                            <Paperclip className="w-3.5 h-3.5" />
-                            <span>파일 선택 (여러 개 가능)</span>
-                            <input
-                              type="file"
-                              multiple
-                              className="hidden"
-                              onChange={(e) => {
-                                if (e.target.files) readFilesAsAttachments(e.target.files, (att) => setMeetingAttachments((prev) => [...prev, att]));
-                                e.target.value = '';
-                              }}
-                            />
-                          </label>
+                          <FileDropZone onFiles={(files) => readFilesAsAttachments(files, (att) => setMeetingAttachments((prev) => [...prev, att]))}>
+                            {(isDragOver) => (
+                              <label className={`flex items-center justify-center gap-1.5 border border-dashed rounded-xl py-2.5 cursor-pointer text-[11px] font-semibold transition-colors ${isDragOver ? 'border-indigo-500 bg-indigo-50 text-indigo-500' : 'border-slate-200 hover:border-indigo-500 text-slate-400 hover:text-indigo-400'}`}>
+                                <Paperclip className="w-3.5 h-3.5" />
+                                <span>{isDragOver ? '여기에 놓으면 첨부됩니다' : '파일 선택 또는 여기로 끌어다 놓기 (여러 개 가능)'}</span>
+                                <input
+                                  type="file"
+                                  multiple
+                                  className="hidden"
+                                  onChange={(e) => {
+                                    if (e.target.files) readFilesAsAttachments(e.target.files, (att) => setMeetingAttachments((prev) => [...prev, att]));
+                                    e.target.value = '';
+                                  }}
+                                />
+                              </label>
+                            )}
+                          </FileDropZone>
                           {meetingAttachments.length > 0 && (
                             <div className="space-y-1">
                               {meetingAttachments.map((att) => (
@@ -5936,27 +5941,37 @@ export const ProjectsView: React.FC<Props> = ({
                   <label className="block text-slate-600 font-semibold mb-1 flex items-center gap-1">
                     <Paperclip className="w-3.5 h-3.5" /> 첨부파일 (제안서, 견적서, 발송자료 등)
                   </label>
-                  <label className="flex items-center justify-center gap-1.5 border border-dashed border-slate-200 rounded-xl py-2.5 cursor-pointer hover:border-indigo-500 text-slate-400 hover:text-indigo-400 font-semibold transition-colors">
-                    <Paperclip className="w-3.5 h-3.5" />
-                    <span>파일 선택 (여러 개 가능)</span>
-                    <input
-                      type="file"
-                      multiple
-                      className="hidden"
-                      onChange={(e) => {
-                        if (e.target.files) {
-                          readFilesAsAttachments(e.target.files, (att) => {
-                            setEditingFollowup((prevEdit) => {
-                              if (!prevEdit) return prevEdit;
-                              const prevAttachments = prevEdit.followup.attachments || [];
-                              return { ...prevEdit, followup: { ...prevEdit.followup, attachments: [...prevAttachments, att] } };
-                            });
-                          });
-                        }
-                        e.target.value = '';
-                      }}
-                    />
-                  </label>
+                  <FileDropZone onFiles={(files) => readFilesAsAttachments(files, (att) => {
+                    setEditingFollowup((prevEdit) => {
+                      if (!prevEdit) return prevEdit;
+                      const prevAttachments = prevEdit.followup.attachments || [];
+                      return { ...prevEdit, followup: { ...prevEdit.followup, attachments: [...prevAttachments, att] } };
+                    });
+                  })}>
+                    {(isDragOver) => (
+                      <label className={`flex items-center justify-center gap-1.5 border border-dashed rounded-xl py-2.5 cursor-pointer font-semibold transition-colors ${isDragOver ? 'border-indigo-500 bg-indigo-50 text-indigo-500' : 'border-slate-200 hover:border-indigo-500 text-slate-400 hover:text-indigo-400'}`}>
+                        <Paperclip className="w-3.5 h-3.5" />
+                        <span>{isDragOver ? '여기에 놓으면 첨부됩니다' : '파일 선택 또는 여기로 끌어다 놓기 (여러 개 가능)'}</span>
+                        <input
+                          type="file"
+                          multiple
+                          className="hidden"
+                          onChange={(e) => {
+                            if (e.target.files) {
+                              readFilesAsAttachments(e.target.files, (att) => {
+                                setEditingFollowup((prevEdit) => {
+                                  if (!prevEdit) return prevEdit;
+                                  const prevAttachments = prevEdit.followup.attachments || [];
+                                  return { ...prevEdit, followup: { ...prevEdit.followup, attachments: [...prevAttachments, att] } };
+                                });
+                              });
+                            }
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    )}
+                  </FileDropZone>
                   {(fu.attachments || []).length > 0 && (
                     <div className="space-y-1 mt-2">
                       {(fu.attachments || []).map((att) => (
