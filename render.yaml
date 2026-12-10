@@ -23,7 +23,7 @@ services:
     name: bizcard-weekly-projects
     runtime: node
     region: singapore
-    schedule: "0 11 * * 0"
+    schedule: "0 11 * * 6"
     buildCommand: node --version
     startCommand: node scripts/weekly-research.mjs
     envVars:
