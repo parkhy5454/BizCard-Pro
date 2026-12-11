@@ -1677,6 +1677,7 @@ export const ProjectsView: React.FC<Props> = ({
   const [newProductGroup, setNewProductGroup] = useState<string>('');
   const [newMainItemsSpec, setNewMainItemsSpec] = useState<string>('');
   const [newExpectedTiming, setNewExpectedTiming] = useState<string>('');
+  const [newConstructionStartDate, setNewConstructionStartDate] = useState<string>('');
   const [newWinProbability, setNewWinProbability] = useState<string>('');
   const [newPipelineStage, setNewPipelineStage] = useState<NonNullable<Project['pipelineStage']> | ''>('');
   const [newCompetitor, setNewCompetitor] = useState<string>('');
@@ -1721,13 +1722,13 @@ export const ProjectsView: React.FC<Props> = ({
   const newProjectSnapshot = useMemo(() => (!isNewOpen ? null : {
     newName, newSalesRep, newContractor, newArchitect, newElectricalDesigner, newInteriorDesigner, newMechanicalDesigner,
     newSupervisor, newOperator, newStatus, newPriority, newDueDate, newBudget, newDescription, newEndCustomer,
-    newSiteLocation, newProductGroup, newMainItemsSpec, newExpectedTiming, newWinProbability, newPipelineStage,
+    newSiteLocation, newProductGroup, newMainItemsSpec, newExpectedTiming, newConstructionStartDate, newWinProbability, newPipelineStage,
     newCompetitor, newSupportNeeded, newRemarks, selectedContacts, useDirectContact, directContactName,
     directContactCompany, directContactDept, directContactTitle, directContactPhoneOffice, directContactPhoneMobile,
     directContactEmail
   }), [isNewOpen, newName, newSalesRep, newContractor, newArchitect, newElectricalDesigner, newInteriorDesigner,
     newMechanicalDesigner, newSupervisor, newOperator, newStatus, newPriority, newDueDate, newBudget, newDescription,
-    newEndCustomer, newSiteLocation, newProductGroup, newMainItemsSpec, newExpectedTiming, newWinProbability,
+    newEndCustomer, newSiteLocation, newProductGroup, newMainItemsSpec, newExpectedTiming, newConstructionStartDate, newWinProbability,
     newPipelineStage, newCompetitor, newSupportNeeded, newRemarks, selectedContacts, useDirectContact, directContactName,
     directContactCompany, directContactDept, directContactTitle, directContactPhoneOffice, directContactPhoneMobile,
     directContactEmail]);
@@ -1741,7 +1742,7 @@ export const ProjectsView: React.FC<Props> = ({
       setNewMechanicalDesigner(s.newMechanicalDesigner); setNewSupervisor(s.newSupervisor); setNewOperator(s.newOperator);
       setNewStatus(s.newStatus); setNewPriority(s.newPriority); setNewDueDate(s.newDueDate); setNewBudget(s.newBudget);
       setNewDescription(s.newDescription); setNewEndCustomer(s.newEndCustomer); setNewSiteLocation(s.newSiteLocation);
-      setNewProductGroup(s.newProductGroup); setNewMainItemsSpec(s.newMainItemsSpec); setNewExpectedTiming(s.newExpectedTiming);
+      setNewProductGroup(s.newProductGroup); setNewMainItemsSpec(s.newMainItemsSpec); setNewExpectedTiming(s.newExpectedTiming); setNewConstructionStartDate(s.newConstructionStartDate);
       setNewWinProbability(s.newWinProbability); setNewPipelineStage(s.newPipelineStage); setNewCompetitor(s.newCompetitor);
       setNewSupportNeeded(s.newSupportNeeded); setNewRemarks(s.newRemarks); setSelectedContacts(s.selectedContacts);
       setUseDirectContact(s.useDirectContact); setDirectContactName(s.directContactName); setDirectContactCompany(s.directContactCompany);
@@ -1854,6 +1855,7 @@ export const ProjectsView: React.FC<Props> = ({
       productGroup: newProductGroup,
       mainItemsSpec: newMainItemsSpec,
       expectedTiming: newExpectedTiming,
+      constructionStartDate: newConstructionStartDate || undefined,
       winProbability: newWinProbability ? Number(newWinProbability) : undefined,
       pipelineStage: newPipelineStage || undefined,
       competitor: newCompetitor,
@@ -1903,6 +1905,7 @@ export const ProjectsView: React.FC<Props> = ({
     setNewProductGroup('');
     setNewMainItemsSpec('');
     setNewExpectedTiming('');
+    setNewConstructionStartDate('');
     setNewWinProbability('');
     setNewPipelineStage('');
     setNewCompetitor('');
@@ -3239,7 +3242,18 @@ export const ProjectsView: React.FC<Props> = ({
             const { days } = getDaysSinceLastActivity(p);
             return days >= 5;
           })
-          .sort((a, b) => getDaysSinceLastActivity(b).days - getDaysSinceLastActivity(a).days);
+          .sort((a, b) => {
+            // 착공일이 빠른 순으로 위에 오게 한다. 착공일이 없는 프로젝트는 맨 아래,
+            // 착공일이 같거나 둘 다 없으면 방치 일수가 긴 순으로 정렬한다.
+            const sa = a.constructionStartDate || '';
+            const sb = b.constructionStartDate || '';
+            if (sa && sb) {
+              if (sa !== sb) return sa < sb ? -1 : 1;
+            } else if (sa || sb) {
+              return sa ? -1 : 1;
+            }
+            return getDaysSinceLastActivity(b).days - getDaysSinceLastActivity(a).days;
+          });
 
         if (needyProjs.length > 0) {
           // 오늘 이미 닫은 상태면, 완전히 숨기지 않고 작은 뱃지로 흔적을 남긴다
@@ -3275,7 +3289,9 @@ export const ProjectsView: React.FC<Props> = ({
                         className={`w-full px-0 py-3 md:px-3 md:py-2 md:rounded-xl border-0 border-b md:border text-lg md:text-xs font-semibold transition-all flex items-center justify-between gap-2 text-left ${expandedId === p.id ? 'bg-blue-600 text-white md:border-blue-600 animate-pulse' : 'bg-white hover:bg-blue-50 border-slate-200 md:border-blue-200 md:hover:border-blue-400 text-slate-900'}`}
                       >
                         <span className="font-medium min-w-0 break-words md:truncate">{p.name}</span>
-                        <span className="text-base md:text-xs opacity-80 font-mono shrink-0 whitespace-nowrap">({days}일 경과)</span>
+                        <span className="text-base md:text-xs opacity-80 font-mono shrink-0 whitespace-nowrap">
+                          {p.constructionStartDate ? `착공 ${p.constructionStartDate} · ` : '착공일 미정 · '}({days}일 경과)
+                        </span>
                       </button>
                     );
                   })}
@@ -5256,6 +5272,10 @@ export const ProjectsView: React.FC<Props> = ({
                     <input type="text" value={newExpectedTiming} onChange={(e) => setNewExpectedTiming(e.target.value)} placeholder="예: 2026 Q3, 미정" className="w-full min-w-0 max-w-full box-border bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700 font-medium outline-none focus:border-indigo-500" />
                   </div>
                   <div>
+                    <label className="block text-slate-600 font-semibold mb-1">착공일</label>
+                    <input type="date" value={newConstructionStartDate} onChange={(e) => setNewConstructionStartDate(e.target.value)} className="w-full min-w-0 max-w-full box-border bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700 font-medium outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
                     <label className="block text-slate-600 font-semibold mb-1">성사확률(%)</label>
                     <input type="number" min={0} max={100} value={newWinProbability} onChange={(e) => setNewWinProbability(e.target.value)} placeholder="예: 60" className="w-full min-w-0 max-w-full box-border bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700 font-medium outline-none focus:border-indigo-500" />
                   </div>
@@ -5566,6 +5586,10 @@ export const ProjectsView: React.FC<Props> = ({
                   <div>
                     <label className="block text-slate-600 font-semibold mb-1">예상 수주시기</label>
                     <input type="text" value={editingProject.expectedTiming || ''} onChange={(e) => setEditingProject({ ...editingProject, expectedTiming: e.target.value })} placeholder="예: 2026 Q3, 미정" className="w-full min-w-0 max-w-full box-border bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700 font-medium outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-600 font-semibold mb-1">착공일</label>
+                    <input type="date" value={editingProject.constructionStartDate || ''} onChange={(e) => setEditingProject({ ...editingProject, constructionStartDate: e.target.value || undefined })} className="w-full min-w-0 max-w-full box-border bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700 font-medium outline-none focus:border-indigo-500" />
                   </div>
                   <div>
                     <label className="block text-slate-600 font-semibold mb-1">성사확률(%)</label>

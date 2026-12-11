@@ -720,6 +720,7 @@ export interface Project {
   productGroup?: string;  // 제품군(PG)
   mainItemsSpec?: string; // 주요 품목·사양
   expectedTiming?: string; // 예상 수주시기 (예: "2026 Q3", "미정" - 날짜가 아닌 자유 텍스트)
+  constructionStartDate?: string; // 착공일 (YYYY-MM-DD). 팔로우업 필요 목록을 착공일 빠른 순으로 정렬하는 기준
   winProbability?: number; // 성사확률(%) 0~100. 가중 예상금액(budget × winProbability/100)은
                             // 항상 이 값과 budget에서 계산해서 보여주며 별도로 저장하지 않는다.
   // 파이프라인 단계(발굴/견적/협상/수주예정/보류). 프로젝트 관리용 status(기회/진행/완료/실패)와는
