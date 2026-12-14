@@ -4017,12 +4017,8 @@ app.post('/api/billing/run-scheduled', async (req, res) => {
 const DAILY_SUMMARY_QUOTA = Number(process.env.GEMINI_DAILY_SUMMARY_QUOTA) || 3;
 
 async function runDailyCompanySummaryBatch(): Promise<{ scopesChecked: number; companiesUpdated: number; failed: number }> {
-  // [변경] 자동 배치는 기본적으로 꺼져 있다. Gemini는 사용자가 버튼을 눌렀을 때만 호출한다.
-  // 다시 켜려면 환경변수 AUTO_COMPANY_SUMMARY_ENABLED=true 를 설정한다.
-  if (process.env.AUTO_COMPANY_SUMMARY_ENABLED !== 'true') {
-    console.log('[회사요약 자동배치] 비활성화 상태(AUTO_COMPANY_SUMMARY_ENABLED!=true)라 건너뜁니다.');
-    return { scopesChecked: 0, companiesUpdated: 0, failed: 0 };
-  }
+  // [변경] 자동 실행(타이머)은 완전히 제거했다. 이 배치는 관리자가 직접 호출했을 때만 돈다
+  // (/api/admin/run-company-summary-batch). Gemini는 사용자가 누를 때만 호출된다.
   if (!process.env.GEMINI_API_KEY) {
     console.log('[회사요약 자동배치] GEMINI_API_KEY가 없어 건너뜁니다.');
     return { scopesChecked: 0, companiesUpdated: 0, failed: 0 };
@@ -4093,15 +4089,6 @@ async function runDailyCompanySummaryBatch(): Promise<{ scopesChecked: number; c
   return { scopesChecked, companiesUpdated, failed };
 }
 
-// 서버가 켜져 있는 동안, 1시간마다 "오늘 이미 실행했는지" 확인해서 하루에 한 번만 돈다.
-let lastCompanySummaryRunDate: string | null = null;
-setInterval(() => {
-  const todayKey = new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
-  if (lastCompanySummaryRunDate === todayKey) return;
-  lastCompanySummaryRunDate = todayKey;
-  runDailyCompanySummaryBatch().catch((err) => console.error('runDailyCompanySummaryBatch 실패:', err));
-}, 60 * 60 * 1000);
-
 // [추가] 서버가 잠들었다 깨어나는 배포 환경(Render 등)에서도 안정적으로 매일 한 번은
 // 돌 수 있도록, 외부 크론 서비스가 정기적으로 호출할 수 있는 엔드포인트도 열어둔다.
 // CRON_SECRET을 설정해두면 그 값을 아는 요청만 실행할 수 있다.
@@ -4117,7 +4104,6 @@ app.post('/api/admin/run-company-summary-batch', async (req, res) => {
   }
   try {
     const result = await runDailyCompanySummaryBatch();
-    lastCompanySummaryRunDate = new Date().toISOString().slice(0, 10);
     res.json({ success: true, ...result });
   } catch (err: unknown) {
     res.status(500).json({ error: getErrorMessage(err) || '배치 처리 중 오류가 발생했습니다.' });
