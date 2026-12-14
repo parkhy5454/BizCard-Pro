@@ -1953,6 +1953,8 @@ export const ProjectsView: React.FC<Props> = ({
       const f = data.fields || {};
 
       const fieldDefs: { label: string; current: string; found: string | null | undefined; setter: (v: string) => void }[] = [
+        { label: '최종고객(발주처)', current: newEndCustomer, found: f.endCustomer, setter: setNewEndCustomer },
+        { label: '현장/지역', current: newSiteLocation, found: f.siteRegion, setter: setNewSiteLocation },
         { label: '시공사', current: newContractor, found: f.contractor, setter: setNewContractor },
         { label: '건축설계사', current: newArchitect, found: f.architect, setter: setNewArchitect },
         { label: '인테리어설계사', current: newInteriorDesigner, found: f.interiorDesigner, setter: setNewInteriorDesigner },
@@ -1984,6 +1986,15 @@ export const ProjectsView: React.FC<Props> = ({
           conflicts.forEach((c) => c.setter(c.found));
           filledCount += conflicts.length;
         }
+      }
+
+      // 메모: 위치/규모/총투자액/일정을 메모란에 적는다. 비어 있으면 넣고, 있으면 아래에 덧붙인다.
+      const foundMemo = typeof f.memo === 'string' ? f.memo.trim() : '';
+      if (foundMemo) {
+        const curMemo = newDescription.trim();
+        if (!curMemo) setNewDescription(foundMemo);
+        else if (!curMemo.includes(foundMemo)) setNewDescription(`${curMemo}\n\n[AI 검색]\n${foundMemo}`);
+        filledCount++;
       }
 
       setNewRelationsSearchNote(
@@ -2100,7 +2111,9 @@ export const ProjectsView: React.FC<Props> = ({
       if (!res.ok) throw new Error(data.error || '검색에 실패했습니다.');
       const f = data.fields || {};
 
-      const fieldDefs: { key: 'contractor' | 'architect' | 'interiorDesigner' | 'electricalDesigner' | 'mechanicalDesigner' | 'supervisor' | 'operator'; label: string }[] = [
+      const fieldDefs: { key: 'endCustomer' | 'siteLocation' | 'contractor' | 'architect' | 'interiorDesigner' | 'electricalDesigner' | 'mechanicalDesigner' | 'supervisor' | 'operator'; label: string }[] = [
+        { key: 'endCustomer', label: '최종고객(발주처)' },
+        { key: 'siteLocation', label: '현장/지역' },
         { key: 'contractor', label: '시공사' },
         { key: 'architect', label: '건축설계사' },
         { key: 'interiorDesigner', label: '인테리어설계사' },
@@ -2115,7 +2128,7 @@ export const ProjectsView: React.FC<Props> = ({
       const conflicts: { key: typeof fieldDefs[number]['key']; label: string; current: string; found: string }[] = [];
 
       fieldDefs.forEach((fd) => {
-        const found = f[fd.key];
+        const found = fd.key === 'siteLocation' ? f.siteRegion : f[fd.key];
         if (!found) return;
         const current = (base[fd.key] || '').trim();
         if (!current) {
@@ -2134,6 +2147,15 @@ export const ProjectsView: React.FC<Props> = ({
           conflicts.forEach((c) => { toFill[c.key] = c.found; });
           filledCount += conflicts.length;
         }
+      }
+
+      // 메모: 위치/규모/총투자액/일정. 비어 있으면 넣고, 있으면 아래에 덧붙인다.
+      const foundMemo = typeof f.memo === 'string' ? f.memo.trim() : '';
+      if (foundMemo) {
+        const curMemo = (base.description || '').trim();
+        if (!curMemo) toFill.description = foundMemo;
+        else if (!curMemo.includes(foundMemo)) toFill.description = `${curMemo}\n\n[AI 검색]\n${foundMemo}`;
+        filledCount++;
       }
 
       if (Object.keys(toFill).length > 0) {

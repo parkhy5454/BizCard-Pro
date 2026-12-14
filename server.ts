@@ -6038,6 +6038,9 @@ app.post('/api/company/intelligence-batch', async (req, res) => {
 // null로 두도록 프롬프트에서 명시한다 - 잘못된 회사명을 지어내는 것보다 빈 칸으로
 // 남겨서 사용자가 직접 입력하게 하는 편이 안전하다.
 interface ProjectRelationsFields {
+  endCustomer: string | null;
+  siteRegion: string | null;
+  memo: string | null;
   contractor: string | null;
   architect: string | null;
   interiorDesigner: string | null;
@@ -6049,6 +6052,7 @@ interface ProjectRelationsFields {
 
 async function searchProjectRelations(input: { projectName: string; endCustomer?: string; siteLocation?: string }): Promise<{ fields: ProjectRelationsFields; sourceUrls: string[] }> {
   const emptyFields: ProjectRelationsFields = {
+    endCustomer: null, siteRegion: null, memo: null,
     contractor: null, architect: null, interiorDesigner: null, electricalDesigner: null,
     mechanicalDesigner: null, supervisor: null, operator: null
   };
@@ -6066,12 +6070,16 @@ async function searchProjectRelations(input: { projectName: string; endCustomer?
   const prompt = `아래 건설/부동산/시설 프로젝트에 대해 실시간 구글 검색(googleSearch)으로 참여사를 조사해줘.\n\n` +
     `${contextLines.join('\n')}\n\n` +
     `찾아야 할 항목:\n` +
+    `- endCustomer: 시행사(발주처)\n` +
+    `- siteRegion: 건물이 지어지는 광역 지역 한 단어 (예: 서울, 경기, 부산, 인천, 충남 등)\n` +
+    `- memo: 아래 4가지를 줄바꿈으로 정리한 한국어 메모 (찾은 항목만 적고, 모르는 항목은 줄을 빼기)\n` +
+    `  1. 위치: 상세 주소 또는 지역\n  2. 규모: 연면적, 층수, 세대수 등\n  3. 총투자액(건축비)\n  4. 일정: 착공, 준공 목표 등\n` +
     `- contractor: 시공사\n- architect: 건축설계사\n- interiorDesigner: 인테리어설계사\n` +
     `- electricalDesigner: 전기설계사\n- mechanicalDesigner: 기계설계사\n- supervisor: 감리사\n- operator: 운영사\n\n` +
     `중요: 뉴스, 공식 발표, 입찰/수주 공고 등 신뢰할 수 있는 출처로 실제 확인되는 경우만 회사명을 채우고, ` +
     `검색으로 확인이 어렵거나 추측이 필요한 항목은 절대 지어내지 말고 반드시 null로 남겨줘.\n\n` +
     `응답은 반드시 아래 JSON 형식으로만, 마크다운 백틱이나 다른 설명 없이 순수 JSON만 반환해줘:\n` +
-    `{"contractor": string|null, "architect": string|null, "interiorDesigner": string|null, "electricalDesigner": string|null, "mechanicalDesigner": string|null, "supervisor": string|null, "operator": string|null}`;
+    `{"endCustomer": string|null, "siteRegion": string|null, "memo": string|null, "contractor": string|null, "architect": string|null, "interiorDesigner": string|null, "electricalDesigner": string|null, "mechanicalDesigner": string|null, "supervisor": string|null, "operator": string|null}`;
 
   const response = await generateContentWithRetry(ai, {
     model: PRIMARY_GEMINI_MODEL,
@@ -6084,6 +6092,9 @@ async function searchProjectRelations(input: { projectName: string; endCustomer?
     const jsonStr = (response.text || '').replace(/```json\s*/gi, '').replace(/```\s*/gi, '').trim();
     const parsed = JSON.parse(jsonStr);
     fields = {
+      endCustomer: parsed.endCustomer || null,
+      siteRegion: parsed.siteRegion || null,
+      memo: parsed.memo || null,
       contractor: parsed.contractor || null,
       architect: parsed.architect || null,
       interiorDesigner: parsed.interiorDesigner || null,
