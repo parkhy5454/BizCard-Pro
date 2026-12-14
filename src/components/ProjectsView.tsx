@@ -1531,10 +1531,10 @@ export const ProjectsView: React.FC<Props> = ({
   // 필요" 배너·뱃지가 쓰는 것과 같은 기준을 목록 정렬에도 그대로 적용한 것. 완료/실패
   // 프로젝트는 더 이상 급하지 않으므로 항상 맨 아래로 내려간다. "최근 등록순"(기존 방식) ·
   // "마감임박순" · "이름순"으로도 바꿔볼 수 있다. 브라우저(계정)별로 마지막 선택을 기억한다.
-  const [projectSortOrder, setProjectSortOrder] = useState<'urgency' | 'recent' | 'dueDate' | 'name'>(() => {
+  const [projectSortOrder, setProjectSortOrder] = useState<'urgency' | 'recent' | 'dueDate' | 'name' | 'constructionStart'>(() => {
     try {
       const saved = localStorage.getItem('bizcard_project_sort_order');
-      if (saved === 'urgency' || saved === 'recent' || saved === 'dueDate' || saved === 'name') return saved;
+      if (saved === 'urgency' || saved === 'recent' || saved === 'dueDate' || saved === 'name' || saved === 'constructionStart') return saved;
     } catch {}
     return 'urgency';
   });
@@ -1585,6 +1585,15 @@ export const ProjectsView: React.FC<Props> = ({
       });
     } else if (projectSortOrder === 'name') {
       sorted.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    } else if (projectSortOrder === 'constructionStart') {
+      // 착공일이 빠른 순. 착공일이 없는 프로젝트는 맨 뒤로 보낸다.
+      sorted.sort((a, b) => {
+        const aHas = !!a.constructionStartDate, bHas = !!b.constructionStartDate;
+        if (aHas && bHas) return a.constructionStartDate!.localeCompare(b.constructionStartDate!);
+        if (aHas) return -1;
+        if (bHas) return 1;
+        return 0;
+      });
     }
     return sorted;
   };
@@ -3391,13 +3400,14 @@ export const ProjectsView: React.FC<Props> = ({
                   <ArrowDownUp className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
                   <select
                     value={projectSortOrder}
-                    onChange={(e) => setProjectSortOrder(e.target.value as 'urgency' | 'recent' | 'dueDate' | 'name')}
+                    onChange={(e) => setProjectSortOrder(e.target.value as 'urgency' | 'recent' | 'dueDate' | 'name' | 'constructionStart')}
                     className="pl-7 pr-2 py-2 rounded-2xl bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer shadow-inner"
                     title="프로젝트 정렬 방식"
                   >
                     <option value="urgency">관리순서</option>
                     <option value="recent">최근 등록순</option>
                     <option value="dueDate">마감임박순</option>
+                    <option value="constructionStart">착공순</option>
                     <option value="name">이름순</option>
                   </select>
                 </div>
@@ -4236,6 +4246,12 @@ export const ProjectsView: React.FC<Props> = ({
                         <Calendar className="w-3.5 h-3.5 text-indigo-400" />
                         등록일: {proj.dueDate}
                       </span>
+                      {proj.constructionStartDate && (
+                        <span className="flex items-center gap-1 text-indigo-600 font-bold">
+                          <Calendar className="w-3.5 h-3.5 text-indigo-400" />
+                          착공: {proj.constructionStartDate}
+                        </span>
+                      )}
                       {proj.budget && (
                         <span className="flex items-center gap-1 text-emerald-600">
                           <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
