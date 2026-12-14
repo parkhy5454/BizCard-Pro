@@ -219,7 +219,7 @@ export const RemindersBell: React.FC<Props> = ({ currentUser, onNavigate }) => {
       <button
         onClick={() => setIsOpen((v) => !v)}
         title="알림"
-        className="relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-amber-500 border border-slate-200 transition-colors md:p-1.5 md:rounded-lg md:bg-transparent md:border-0 md:hover:bg-slate-100"
+        className="relative flex items-center justify-center h-9 w-9 p-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-amber-500 border border-slate-200 transition-colors md:h-auto md:w-auto md:p-1.5 md:rounded-lg md:bg-transparent md:border-0 md:hover:bg-slate-100"
       >
         <Bell className="w-4 h-4 md:w-3.5 md:h-3.5" />
         {badgeCount > 0 && (
