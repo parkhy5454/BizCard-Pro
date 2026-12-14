@@ -1955,6 +1955,7 @@ export const ProjectsView: React.FC<Props> = ({
       const fieldDefs: { label: string; current: string; found: string | null | undefined; setter: (v: string) => void }[] = [
         { label: '최종고객(발주처)', current: newEndCustomer, found: f.endCustomer, setter: setNewEndCustomer },
         { label: '현장/지역', current: newSiteLocation, found: f.siteRegion, setter: setNewSiteLocation },
+        { label: '착공일', current: newConstructionStartDate, found: f.constructionStartDate, setter: setNewConstructionStartDate },
         { label: '시공사', current: newContractor, found: f.contractor, setter: setNewContractor },
         { label: '건축설계사', current: newArchitect, found: f.architect, setter: setNewArchitect },
         { label: '인테리어설계사', current: newInteriorDesigner, found: f.interiorDesigner, setter: setNewInteriorDesigner },
@@ -2111,9 +2112,10 @@ export const ProjectsView: React.FC<Props> = ({
       if (!res.ok) throw new Error(data.error || '검색에 실패했습니다.');
       const f = data.fields || {};
 
-      const fieldDefs: { key: 'endCustomer' | 'siteLocation' | 'contractor' | 'architect' | 'interiorDesigner' | 'electricalDesigner' | 'mechanicalDesigner' | 'supervisor' | 'operator'; label: string }[] = [
+      const fieldDefs: { key: 'endCustomer' | 'siteLocation' | 'constructionStartDate' | 'contractor' | 'architect' | 'interiorDesigner' | 'electricalDesigner' | 'mechanicalDesigner' | 'supervisor' | 'operator'; label: string }[] = [
         { key: 'endCustomer', label: '최종고객(발주처)' },
         { key: 'siteLocation', label: '현장/지역' },
+        { key: 'constructionStartDate', label: '착공일' },
         { key: 'contractor', label: '시공사' },
         { key: 'architect', label: '건축설계사' },
         { key: 'interiorDesigner', label: '인테리어설계사' },
