@@ -2775,6 +2775,11 @@ export const ProjectsView: React.FC<Props> = ({
 
       // [수정] 저장에 성공했을 때만 입력폼을 비우고 차수를 전진시킨다. 실패 시 이 블록까지
       // 오지 않으므로(위에서 throw), 사용자가 입력했던 내용이 그대로 남아 다시 저장을 시도할 수 있다.
+      // 저장이 끝나면 입력 창을 닫고, 방금 저장한 기록이 보이는 목록으로 돌아간다.
+      setFollowupFormOpenForProjectId(null);
+      setTimeout(() => {
+        document.getElementById(`add-followup-btn-${projectId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
       setMeetingContent('');
       setVoiceAttached(false);
       setAttachedVoiceDuration('');
@@ -4470,6 +4475,7 @@ export const ProjectsView: React.FC<Props> = ({
                           넉넉하게 작성할 수 있게 했다. */}
                       <button
                         type="button"
+                        id={`add-followup-btn-${proj.id}`}
                         onClick={() => setFollowupFormOpenForProjectId(proj.id)}
                         className="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 border border-dashed border-slate-300 hover:border-indigo-300 text-slate-600 hover:text-indigo-700 font-bold text-xs py-3.5 rounded-2xl transition-colors"
                       >
