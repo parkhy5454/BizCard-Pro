@@ -2722,7 +2722,12 @@ export const ProjectsView: React.FC<Props> = ({
 
   const handleAddFollowup = async (projectId: string, e: React.FormEvent) => {
     e.preventDefault();
-    if (!meetingContent.trim() && !voiceAttached && meetingAttachments.length === 0 && meetingExpenses.length === 0) return;
+    // 아무 내용도 없으면 예전에는 조용히 아무 일도 안 일어났다(버튼이 눌려도 화면이 그대로).
+    // 이제는 무엇을 입력해야 하는지 알려준다.
+    if (!meetingContent.trim() && !voiceAttached && meetingAttachments.length === 0 && meetingExpenses.length === 0) {
+      setFollowupSaveError('미팅 내용을 입력하거나, 음성 메모·첨부파일·비용 중 하나를 추가한 뒤 저장해주세요.');
+      return;
+    }
 
     const payload = {
       content: meetingContent,
@@ -4886,6 +4891,11 @@ export const ProjectsView: React.FC<Props> = ({
                         {renderExpenseSection(meetingExpenses, setMeetingExpenses)}
 
                         {/* 전송 버튼 */}
+                        {followupSaveError && (
+                          <div className="text-rose-600 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2 text-[11px]">
+                            ⚠️ {followupSaveError}
+                          </div>
+                        )}
                         <div className="flex justify-end pt-1">
                           <button
                             type="submit"
