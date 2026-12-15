@@ -1,5 +1,5 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
-import {day, plan, validate} from './project-discovery.mjs';
+import {week, plan, screen} from './project-discovery.mjs';
 
 export function weeklyImport({pool, targetScope, onCommit}) {
   return async (req,res) => {
@@ -10,15 +10,15 @@ export function weeklyImport({pool, targetScope, onCommit}) {
     const scope = targetScope();
     if (!scope || scope === 'default' || !process.env.DATABASE_URL) return res.status(503).json({error:'수집 대상 계정 설정 확인 필요'});
     const input = req.body?.rows;
-    const min = Number(process.env.PROJECT_MIN_AREA || 3000);
-    if (!Number.isFinite(min) || min <= 0) return res.sendStatus(503);
+    const period = week();
     if (!Array.isArray(input) || input.length > 2000) return res.sendStatus(400);
-    const rows = [];
+    const rows = [], results = [];
     for (const r of input) {
       const sources = new Set([r?.url,...Object.values(r?.parties || {}).map(p=>p?.url)]);
-      const row = validate(r,sources,day(-13),day(),min);
-      if (!row) return res.status(400).json({error:'수집 항목 검증 실패'});
-      rows.push(row);
+      const row = screen(r,sources,period);
+      if (!row) continue;
+      if (row.action) results.push(row);
+      else rows.push(row);
     }
     const apply = process.env.PROJECT_IMPORT_MODE === 'apply';
     let conn;
@@ -28,10 +28,12 @@ export function weeklyImport({pool, targetScope, onCommit}) {
       if (apply) await conn.query('LOCK TABLE scoped_items IN SHARE ROW EXCLUSIVE MODE');
       const {rows: records} = await conn.query("SELECT data FROM scoped_items WHERE scope_id=$1 AND collection='projects'",[scope]);
       const projects = records.map(r=>r.data);
-      const changes = new Map(), results = [];
+      const changes = new Map();
+      rows.sort((a,b) => a.date.localeCompare(b.date));
       for (const row of rows) {
-        const {action,reason,project} = plan(projects,row);
-        results.push({name:row.name,stage:row.stage,date:row.date,url:row.url,action,reason});
+        const {action,reason,project,changes:fields} = plan(projects,row,period.end);
+        results.push({name:project?.name || row.name,address:project?.siteLocation || row.address,
+          stage:row.stage,date:row.date,url:row.url,action,reason,fields});
         if (!project) continue;
         const idx = projects.findIndex(p=>p.id === project.id);
         if (idx < 0) projects.push(project);
@@ -48,7 +50,7 @@ export function weeklyImport({pool, targetScope, onCommit}) {
       }
       await conn.query('COMMIT');
       if (apply) onCommit(scope,changes);
-      res.json({mode:apply?'apply':'preview',results});
+      res.json({mode:apply?'apply':'preview',period,results});
     } catch (err) {
       if (conn) await conn.query('ROLLBACK').catch(()=>{});
       console.error('주간 프로젝트 수집 실패',err);

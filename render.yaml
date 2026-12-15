@@ -23,7 +23,7 @@ services:
     name: bizcard-weekly-projects
     runtime: node
     region: singapore
-    schedule: "0 11 * * 6"
+    schedule: "0 10 * * 6"
     buildCommand: node --version
     startCommand: node scripts/weekly-research.mjs
     envVars:
@@ -33,5 +33,3 @@ services:
         sync: false
       - key: BIZCARD_URL
         sync: false
-      - key: PROJECT_MIN_AREA
-        value: "3000"
