@@ -1709,6 +1709,7 @@ export const ProjectsView: React.FC<Props> = ({
   // 편하게 쓸 수 있도록, 프로젝트 카드 안에 항상 끼워 넣는 대신 전체화면 팝업으로 열리게
   // 한다. 값은 이 프로젝트 id(문자열)이고, null이면 닫힌 상태.
   const [followupFormOpenForProjectId, setFollowupFormOpenForProjectId] = useState<string | null>(null);
+  const [isCreatingProject, setIsCreatingProject] = useState(false);
 
   // 미팅 기록(팔로우업) 수정용 상태
   const [editingFollowup, setEditingFollowup] = useState<{ projectId: string; followup: ProjectFollowUp } | null>(null);
@@ -1881,6 +1882,11 @@ export const ProjectsView: React.FC<Props> = ({
       contactIds: finalContactIds
     };
 
+    // 저장 중 표시 + 응답 시간 제한: 서버가 응답하지 않아도 화면이 멈춘 채로 있지 않게 한다.
+    if (isCreatingProject) return;
+    setIsCreatingProject(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
     try {
       const res = await fetch('/api/projects', {
         method: 'POST',
@@ -1888,18 +1894,26 @@ export const ProjectsView: React.FC<Props> = ({
           'Content-Type': 'application/json',
           ...(currentUser ? { 'x-user-id': currentUser.id } : {})
         },
-        body: JSON.stringify(newProj)
+        body: JSON.stringify(newProj),
+        signal: controller.signal
       });
       if (!res.ok) throw new Error(`프로젝트 저장에 실패했습니다 (상태: ${res.status}).`);
       const created = await res.json();
       setProjects([created, ...projects]);
     } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        alert('저장 응답이 20초 넘게 오지 않았습니다. 입력 내용은 그대로 있으니 다시 저장을 눌러 주세요. 저장이 되었는지 목록에서 먼저 확인해 보세요.');
+        return;
+      }
       // [수정] 예전엔 저장 실패해도 화면에만 존재하는 가짜 프로젝트를 만들어서 보여줬다 —
       // 새로고침하거나 다른 기기에서 보면 사라지는 유령 데이터였다. 이제는 명확히 알리고
       // 폼 입력값은 그대로 남겨서 다시 시도할 수 있게 한다.
       console.error('Failed to create project:', err);
       alert(`프로젝트 저장에 실패했습니다.\n${getErrorMessage(err) || '다시 시도해주세요.'}`);
       return;
+    } finally {
+      window.clearTimeout(timeoutId);
+      setIsCreatingProject(false);
     }
 
     // [추가] 저장이 끝났으니 임시 저장본은 지운다
@@ -5504,7 +5518,7 @@ export const ProjectsView: React.FC<Props> = ({
 
               <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
                 <button type="button" onClick={() => setIsNewOpen(false)} className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold">취소</button>
-                <button type="submit" className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-600/30">프로젝트 생성</button>
+                <button type="submit" disabled={isCreatingProject} className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold shadow-lg shadow-indigo-600/30">{isCreatingProject ? '저장 중...' : '프로젝트 생성'}</button>
               </div>
             </form>
           </div>
