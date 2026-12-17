@@ -1800,7 +1800,15 @@ export const ProjectsView: React.FC<Props> = ({
   // 프로젝트 생성 핸들러
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim()) return;
+    // 프로젝트 명이 비어 있으면 예전에는 아무 반응 없이 그냥 멈춘 것처럼 보였다(이름 칸은 스크롤 위쪽에 있어서 안 보임).
+    // 이제는 알려주고 이름 칸으로 이동한다.
+    if (!newName.trim()) {
+      alert('프로젝트 명을 입력해주세요.');
+      const nameEl = document.getElementById('new-project-name') as HTMLInputElement | null;
+      nameEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nameEl?.focus();
+      return;
+    }
 
     let finalContactIds = [...selectedContacts];
 
@@ -5212,7 +5220,7 @@ export const ProjectsView: React.FC<Props> = ({
               )}
               <div>
                 <label className="block text-slate-600 font-semibold mb-1">프로젝트 명</label>
-                <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="예: 삼성전자 온디바이스 B2B 라이선스 공급 제안" className="w-full min-w-0 max-w-full box-border bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700 font-medium outline-none focus:border-indigo-500" required />
+                <input id="new-project-name" type="text" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="예: 삼성전자 온디바이스 B2B 라이선스 공급 제안" className="w-full min-w-0 max-w-full box-border bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-700 font-medium outline-none focus:border-indigo-500" required />
               </div>
 
               {/* [추가] 등록 시 바로 메모를 남길 수 있는 칸 */}
