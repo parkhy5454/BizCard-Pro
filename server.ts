@@ -13,6 +13,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { pool as projectImportPool } from './src/db/neonStore.js';
 import { weeklyImport } from './scripts/weekly-import.mjs';
+import { registerMarketingMail, MARKETING_CRON_PATH } from './marketingMailServer.js';
 import { GoogleGenAI } from '@google/genai';
 import vision from '@google-cloud/vision';
 import * as XLSX from 'xlsx';
@@ -336,7 +337,8 @@ import {
   createReferral,
   markReferralRewarded,
   getReferralsForUser,
-  migrateScopedItemsToAppUsers
+  migrateScopedItemsToAppUsers,
+  isNeonConfigured
 } from './src/db/neonStore.js';
 import { TEAM_MIN_SEATS, TEAM_MAX_SEATS, getMonthlyBillingAmount, getAnnualBillingAmount, getTeamMonthlyPerSeat } from './src/subscriptionPricing.js';
 
@@ -718,7 +720,7 @@ app.post('/api/weekly-projects/import', weeklyImport({
   }
 }));
 
-const PUBLIC_MUTATION_PREFIXES = ['/api/auth/', '/api/billing/run-scheduled'];
+const PUBLIC_MUTATION_PREFIXES = ['/api/auth/', '/api/billing/run-scheduled', MARKETING_CRON_PATH];
 app.use((req, res, next) => {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
   if (!req.path.startsWith('/api/')) return next();
@@ -1539,6 +1541,8 @@ const PENDING_APPROVAL_ALLOWED_PATHS = new Set([
   // 못 해서(사람이 로그인한 세션이 없으니) 아무 때도 자동으로 못 돈다.
   '/api/billing/run-scheduled',
   '/api/admin/run-company-summary-batch',
+  // [추가] 동의 기반 안내 메일 자동 발송 크론 (CRON_SECRET으로 자체 보호)
+  MARKETING_CRON_PATH,
   // [추가] 애플 캘린더(아이폰/아이패드/맥) 구독 피드. 캘린더 앱은 로그인 세션 없이
   // URL 하나만 주기적으로 GET 요청하는 방식이라, x-user-id 로그인 세션 헤더를 절대
   // 보내지 않는다. 이 라우트는 URL에 담긴 무작위 토큰으로 자체적으로 사용자를 식별하고
@@ -8065,6 +8069,20 @@ app.delete('/api/worklogs/weekly/:id', async (req, res) => {
     replaceScopedCollection(scopeId, 'expenses', dbData.expenses)
   ]);
   res.json({ success: true });
+});
+
+// ------------------------------------------------------------------
+// 📨 [추가] 동의 기반 안내 메일 자동 발송 (marketingMailServer.ts)
+// 수신 동의한 사람에게만, 평일·하루 정해진 인원만, (광고) 표시와 수신거부 링크를 붙여 보낸다.
+// 기본값은 "꺼짐"이다. MARKETING_MAIL_ENABLED=true와 화면의 "자동 발송 켜기"가 모두 켜져야 나간다.
+// ------------------------------------------------------------------
+registerMarketingMail(app, {
+  pool: projectImportPool,
+  isDbConfigured: isNeonConfigured,
+  findUser: (id) => users.find((u) => u.id === id),
+  scopeIdForUser: (u) => scopeIdForUser(u as RegisteredUser),
+  getContacts: (scopeId) => getScopedCollection<BusinessCard>(scopeId, 'contacts'),
+  appBaseUrl: process.env.APP_BASE_URL || 'https://app.bizcardai.kr'
 });
 
 // ------------------------------------------------------------------

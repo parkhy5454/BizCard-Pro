@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   ClipboardCheck, FileSignature, Network, MessagesSquare, Sparkles, Building2, TrendingUp, History,
   FileSpreadsheet, Users, Gift, CreditCard, Download, Megaphone, MessageCircleQuestion, Inbox,
-  LogOut, UserX, Settings, type LucideIcon,
+  LogOut, UserX, Settings, Mail, type LucideIcon,
 } from 'lucide-react';
 import { User } from '../types.js';
 import { downloadBackup } from '../backupDownload.js';
@@ -11,7 +11,7 @@ import { getErrorMessage } from '../errorUtils.js';
 // 더보기 화면에서 메인 탭으로 바로 이동하는 목적지
 export type MoreTarget =
   | 'worklogs' | 'approvals' | 'org_chart' | 'announcements' | 'team_chat'
-  | 'management' | 'accounting' | 'audit_logs' | 'ai_intelligence' | 'profile';
+  | 'management' | 'accounting' | 'audit_logs' | 'marketing_mail' | 'ai_intelligence' | 'profile';
 
 interface Props {
   currentUser: User;
@@ -110,6 +110,7 @@ export const MoreMenuView: React.FC<Props> = ({
         { key: 'management', label: '경영지원', icon: Building2, tone: 'blue', hidden: !isAdmin, onClick: () => onNavigate('management') },
         { key: 'accounting', label: '회계관리', icon: TrendingUp, tone: 'emerald', hidden: !isAdmin, onClick: () => onNavigate('accounting') },
         { key: 'audit_logs', label: '활동 로그', icon: History, tone: 'slate', hidden: !isAdmin, onClick: () => onNavigate('audit_logs') },
+        { key: 'marketing_mail', label: '동의 메일 발송', icon: Mail, tone: 'violet', hidden: !(isAdmin || currentUser.type === 'individual'), onClick: () => onNavigate('marketing_mail') },
         { key: 'tax', label: '세무자료 발송', icon: FileSpreadsheet, tone: 'emerald', onClick: onOpenTaxPackage },
         { key: 'subscription', label: '구독 · 결제', icon: CreditCard, tone: 'indigo', onClick: () => onOpenSubscription?.() },
         { key: 'users', label: '가입 회원 확인', icon: Users, tone: 'indigo', onClick: onOpenUserDirectory },

@@ -30,6 +30,7 @@ import { WorkLogsView } from './components/WorkLogsView.js';
 import { ElectronicApprovalView } from './components/ElectronicApprovalView.js';
 import { AdminDocsView } from './components/AdminDocsView.js';
 import { AuditLogView } from './components/AuditLogView.js';
+import { MarketingMailView } from './components/MarketingMailView.js';
 import { GlobalSearchModal } from './components/GlobalSearchModal.js';
 import { DashboardView } from './components/DashboardView.js';
 import { AIIntelligenceView } from './components/AIIntelligenceView.js';
@@ -52,7 +53,7 @@ export default function App() {
   // [추가] 조직도/공지사항/사내 메신저 - 그룹웨어(다우오피스 등) 대비 부족했던 핵심 기능 보강
   // 차량 탭 상단 고정 줄(서브 탭/운행 일지 줄)이 그려질 자리 (명함 탭 상단 줄과 같은 위치, 스크롤 영역 밖)
   const [vehicleTopRowsEl, setVehicleTopRowsEl] = useState<HTMLDivElement | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'cards' | 'nearby' | 'groups' | 'io' | 'projects' | 'vehicles' | 'worklogs' | 'approvals' | 'management' | 'accounting' | 'audit_logs' | 'ai_intelligence' | 'org_chart' | 'announcements' | 'team_chat' | 'profile' | 'more'>('cards');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'cards' | 'nearby' | 'groups' | 'io' | 'projects' | 'vehicles' | 'worklogs' | 'approvals' | 'management' | 'accounting' | 'audit_logs' | 'marketing_mail' | 'ai_intelligence' | 'org_chart' | 'announcements' | 'team_chat' | 'profile' | 'more'>('cards');
   
   // 데이터 상태
   const [contacts, setContacts] = useState<BusinessCard[]>([]);
@@ -841,6 +842,11 @@ export default function App() {
             감사 기록을 보여준다. */}
             {activeTab === 'audit_logs' && currentUser?.role === 'admin' && (
               <AuditLogView key={viewResetNonce} currentUser={currentUser} />
+            )}
+
+            {/* [추가] 동의 기반 안내 메일 자동 발송 - 개인 회원 본인 또는 회사 관리자만 */}
+            {activeTab === 'marketing_mail' && currentUser && (currentUser.type === 'individual' || currentUser.role === 'admin') && (
+              <MarketingMailView key={viewResetNonce} currentUser={currentUser} />
             )}
 
             {/* [추가] 조직도 / 사내 공지사항 / 사내 메신저 - 그룹웨어(다우오피스, 하이웍스 등)
