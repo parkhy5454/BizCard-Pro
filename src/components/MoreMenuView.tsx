@@ -102,6 +102,7 @@ export const MoreMenuView: React.FC<Props> = ({
         { key: 'org_chart', label: '조직도', icon: Network, tone: 'sky', hidden: !isCompany, onClick: () => onNavigate('org_chart') },
         { key: 'team_chat', label: '사내 메신저', icon: MessagesSquare, tone: 'teal', hidden: !isCompany, onClick: () => onNavigate('team_chat') },
         { key: 'ai', label: 'AI Intelligence', icon: Sparkles, tone: 'fuchsia', onClick: () => onNavigate('ai_intelligence') },
+        { key: 'marketing_mail', label: '메일 발송', icon: Mail, tone: 'violet', hidden: !(isAdmin || currentUser.type === 'individual'), onClick: () => onNavigate('marketing_mail') },
       ],
     },
     {
@@ -110,7 +111,6 @@ export const MoreMenuView: React.FC<Props> = ({
         { key: 'management', label: '경영지원', icon: Building2, tone: 'blue', hidden: !isAdmin, onClick: () => onNavigate('management') },
         { key: 'accounting', label: '회계관리', icon: TrendingUp, tone: 'emerald', hidden: !isAdmin, onClick: () => onNavigate('accounting') },
         { key: 'audit_logs', label: '활동 로그', icon: History, tone: 'slate', hidden: !isAdmin, onClick: () => onNavigate('audit_logs') },
-        { key: 'marketing_mail', label: '동의 메일 발송', icon: Mail, tone: 'violet', hidden: !(isAdmin || currentUser.type === 'individual'), onClick: () => onNavigate('marketing_mail') },
         { key: 'tax', label: '세무자료 발송', icon: FileSpreadsheet, tone: 'emerald', onClick: onOpenTaxPackage },
         { key: 'subscription', label: '구독 · 결제', icon: CreditCard, tone: 'indigo', onClick: () => onOpenSubscription?.() },
         { key: 'users', label: '가입 회원 확인', icon: Users, tone: 'indigo', onClick: onOpenUserDirectory },

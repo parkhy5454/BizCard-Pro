@@ -133,7 +133,7 @@ export const MarketingMailView: React.FC<Props> = ({ currentUser }) => {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
           <Mail className="w-5 h-5 text-indigo-500" />
-          <h2 className="text-xl font-bold text-slate-900">동의 메일 발송</h2>
+          <h2 className="text-xl font-bold text-slate-900">메일 발송</h2>
         </div>
         <button onClick={load} className={btnGhost}><RefreshCw className="w-3.5 h-3.5" /> 새로고침</button>
       </div>
