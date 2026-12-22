@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Users, MapPin, FolderTree, ArrowDownUp, PlusCircle, ScanLine, Search, Briefcase, Share2, User, LogOut, UserX, CreditCard, Building2, Car, ClipboardCheck, FileSignature, MessageCircleQuestion, X, Bug, Lightbulb, MessageSquare, Send, CheckCircle2, FileSpreadsheet, Printer, ChevronDown, ListChecks, FileText, Inbox, TrendingUp, Mic, Sparkles, Download, History, LayoutDashboard, Calculator, Gift, Network, Megaphone, MessagesSquare, Radar, Upload, LayoutGrid } from 'lucide-react';
+import { Users, MapPin, FolderTree, ArrowDownUp, PlusCircle, ScanLine, Search, Briefcase, Share2, User, LogOut, UserX, CreditCard, Building2, Car, ClipboardCheck, FileSignature, MessageCircleQuestion, X, Bug, Lightbulb, MessageSquare, Send, CheckCircle2, FileSpreadsheet, Printer, ChevronDown, ListChecks, FileText, Inbox, TrendingUp, Mic, Sparkles, Download, History, LayoutDashboard, Calculator, Gift, Network, Megaphone, MessagesSquare, Radar, Upload, LayoutGrid, Mail, type LucideIcon } from 'lucide-react';
 import { FeedbackInboxModal } from './FeedbackInboxModal.js';
 import { ReferralModal } from './ReferralModal.js';
 import { RemindersBell } from './RemindersBell.js';
@@ -276,8 +276,119 @@ export const Navigation: React.FC<Props> = ({
   };
 
 
+  // [추가] PC·태블릿(768px 이상) 전용 왼쪽 메뉴. 그룹웨어처럼 주요 메뉴를 늘 보이게 한다.
+  // 휴대폰(768px 미만)에서는 숨기고, 기존 하단 탭 5개를 그대로 쓴다.
+  // 태블릿(768~1023px)은 아이콘만 보이는 좁은 메뉴, PC(1024px 이상)는 글자까지 보이는 넓은 메뉴.
+  type SideTab = Parameters<typeof setActiveTab>[0];
+  const sideIsAdmin = currentUser?.role === 'admin';
+  const sideIsCompany = currentUser?.type === 'company';
+  const sideSections: { title?: string; items: { tab: SideTab; label: string; icon: LucideIcon; hidden?: boolean; also?: SideTab[] }[] }[] = [
+    {
+      items: [
+        { tab: 'dashboard', label: '홈', icon: LayoutDashboard },
+        { tab: 'cards', label: '명함', icon: Users, also: ['groups', 'io', 'nearby'] },
+        { tab: 'vehicles', label: '차량관리', icon: Car },
+        { tab: 'projects', label: '프로젝트', icon: Briefcase },
+      ],
+    },
+    {
+      title: '업무',
+      items: [
+        { tab: 'worklogs', label: '업무일지', icon: ClipboardCheck },
+        { tab: 'approvals', label: '전자결재', icon: FileSignature },
+        { tab: 'org_chart', label: '조직도', icon: Network, hidden: !sideIsCompany },
+        { tab: 'team_chat', label: '사내 메신저', icon: MessagesSquare, hidden: !sideIsCompany },
+        { tab: 'ai_intelligence', label: 'AI Intelligence', icon: Sparkles },
+        { tab: 'marketing_mail', label: '메일 발송', icon: Mail, hidden: !(sideIsAdmin || currentUser?.type === 'individual') },
+      ],
+    },
+    {
+      title: '관리',
+      items: [
+        { tab: 'management', label: '경영지원', icon: Building2, hidden: !sideIsAdmin },
+        { tab: 'accounting', label: '회계관리', icon: TrendingUp, hidden: !sideIsAdmin },
+        { tab: 'audit_logs', label: '활동 로그', icon: History, hidden: !sideIsAdmin },
+      ],
+    },
+    {
+      title: '안내',
+      items: [
+        { tab: 'announcements', label: '공지사항', icon: Megaphone, hidden: !sideIsCompany },
+        { tab: 'more', label: '더보기', icon: LayoutGrid },
+      ],
+    },
+  ];
+  const handleSideClick = (tab: SideTab) => {
+    if (tab === 'projects') handleProjectTabClick();
+    else handleMainTabClick(tab);
+  };
+
   return (
     <>
+    <aside data-desktop-sidebar className="hidden md:flex fixed inset-y-0 left-0 z-40 w-16 lg:w-60 flex-col bg-white border-r border-slate-200 pt-[env(safe-area-inset-top)]">
+      <div className="h-16 shrink-0 flex items-center gap-3 px-3 lg:px-5 border-b border-slate-100 cursor-pointer" onClick={() => handleMainTabClick('dashboard')}>
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0">
+          <ScanLine className="w-6 h-6 text-white" />
+        </div>
+        <div className="hidden lg:block min-w-0">
+          <p className="font-bold text-lg leading-tight tracking-tight bg-gradient-to-r from-slate-900 via-indigo-700 to-blue-600 bg-clip-text text-transparent">BizCard</p>
+          <p className="text-[11px] text-slate-500 font-medium">스마트 명함 & CRM</p>
+        </div>
+      </div>
+      <nav className="flex-1 min-h-0 overflow-y-auto px-2 lg:px-3 py-3 space-y-4 scrollbar-none">
+        {sideSections.map((sec, si) => {
+          const visible = sec.items.filter((it) => !it.hidden);
+          if (visible.length === 0) return null;
+          return (
+            <div key={si} className="space-y-0.5">
+              {sec.title && (
+                <>
+                  <p className="hidden lg:block px-3 pb-1 text-[11px] font-semibold text-slate-400 tracking-wide">{sec.title}</p>
+                  <div className="lg:hidden mx-2 mb-1 border-t border-slate-100" />
+                </>
+              )}
+              {visible.map((it) => {
+                const on = activeTab === it.tab || (it.also?.includes(activeTab) ?? false);
+                const Icon = it.icon;
+                return (
+                  <button
+                    key={it.tab}
+                    type="button"
+                    title={it.label}
+                    onClick={() => handleSideClick(it.tab)}
+                    className={`relative w-full flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                      on ? 'bg-blue-50 text-blue-700 font-bold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
+                    }`}
+                  >
+                    <Icon className={`w-5 h-5 shrink-0 ${on ? 'text-blue-600' : 'text-slate-500'}`} />
+                    <span className="hidden lg:inline truncate">{it.label}</span>
+                    {it.tab === 'more' && unreadFeedbackCount > 0 && (
+                      <span className="absolute top-2 left-8 lg:static lg:ml-auto w-2.5 h-2.5 rounded-full bg-rose-500" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })}
+      </nav>
+      {currentUser && (
+        <button
+          type="button"
+          title="내 정보"
+          onClick={() => handleMainTabClick('profile')}
+          className={`shrink-0 flex items-center justify-center lg:justify-start gap-3 m-2 lg:m-3 p-2 rounded-xl border transition-colors ${activeTab === 'profile' ? 'border-blue-200 bg-blue-50' : 'border-slate-200 hover:bg-slate-50'}`}
+        >
+          <span className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
+            <User className="w-5 h-5 text-slate-500" />
+          </span>
+          <span className="hidden lg:block min-w-0 text-left">
+            <span className="block text-sm font-semibold text-slate-800 truncate">{currentUser.name || '내 정보'}</span>
+            <span className="block text-[11px] text-slate-500 truncate">{currentUser.email}</span>
+          </span>
+        </button>
+      )}
+    </aside>
     {/* [수정] index.html에 viewport-fit=cover + apple-mobile-web-app-status-bar-style=
     black-translucent가 설정돼 있어서, 아이폰에서 홈 화면에 추가해 앱처럼 실행하면 상태
     표시줄(시계/신호/배터리)이 투명해지면서 이 헤더 위에 그대로 겹쳐 보였다("BizCard" 로고
@@ -293,7 +404,7 @@ export const Navigation: React.FC<Props> = ({
         {/* [수정] 상단 바는 모든 화면 크기에서 한 줄: 로고 / (데스크톱 명함 검색) / 전체검색·알림·계정.
         회사 배너와 계정 기능(구독·백업·로그아웃·탈퇴)은 우측 계정(아바타) 메뉴로 모았다. */}
         <div className="flex items-center justify-between gap-3 h-16">
-          <div className="flex items-center gap-3 cursor-pointer min-w-0 shrink-0" onClick={() => setActiveTab('cards')}>
+          <div className="flex md:hidden items-center gap-3 cursor-pointer min-w-0 shrink-0" onClick={() => setActiveTab('cards')}>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/30 ring-2 ring-blue-400/40 shrink-0">
               <ScanLine className="w-6 h-6 text-white animate-pulse" />
             </div>
@@ -588,7 +699,7 @@ export const Navigation: React.FC<Props> = ({
 
         {/* [수정] 하단 고정 탭 - 상위 5개만 표시: 홈 / 명함 / 차량관리 / 프로젝트 / 더보기 */}
         {/* [수정] 하단 탭은 고정(fixed)이 아니라 앱 화면 아래쪽에 붙는 일반 요소로 둔다. 로그인 직후 아이폰이 고정 요소를 다시 그리지 않아 탭이 안 보이던 문제를 피하기 위함. 앱 껍데기가 세로 flex라 항상 맨 아래에 놓인다. */}
-        <div data-app-tabbar className={`${isStandaloneApp() ? 'absolute left-0 right-0' : 'relative shrink-0 order-last w-full'} flex flex-col items-center pt-1 gap-1.5 text-sm bg-white z-50 border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]`} style={isStandaloneApp() ? { bottom: 14, paddingBottom: 'env(safe-area-inset-bottom)' } : { paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div data-app-tabbar className={`${isStandaloneApp() ? 'absolute left-0 right-0' : 'relative shrink-0 order-last w-full'} flex md:hidden flex-col items-center pt-1 gap-1.5 text-sm bg-white z-50 border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]`} style={isStandaloneApp() ? { bottom: 14, paddingBottom: 'env(safe-area-inset-bottom)' } : { paddingBottom: 'env(safe-area-inset-bottom)' }}>
 
           <div className="flex items-end w-full pb-0.5 px-3 gap-1">
           <nav className="grid grid-cols-5 gap-1 flex-1 min-w-0">

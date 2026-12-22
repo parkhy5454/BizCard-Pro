@@ -575,7 +575,7 @@ export default function App() {
   });
 
   return (
-    <div className="app-shell h-[100dvh] overflow-hidden bg-slate-50 text-slate-800 flex flex-col font-sans selection:bg-blue-500 selection:text-white">
+    <div className="app-shell md:pl-16 lg:pl-60 h-[100dvh] overflow-hidden bg-slate-50 text-slate-800 flex flex-col font-sans selection:bg-blue-500 selection:text-white">
       
       {/* 상단 통합 헤더 & 내비게이션 */}
       {/* [수정] 명함 상세/수정 창이 열린 상태에서 하단·상단 탭을 누르면 창도 함께 닫는다.
@@ -642,7 +642,7 @@ export default function App() {
       )}
 
       {/* 바디 메인 영역 */}
-      <main ref={mainScrollRef} key={activeTab} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${['io', 'nearby', 'management', 'accounting'].includes(activeTab) ? 'pt-1' : 'pt-4'} ${isStandaloneApp() ? 'pb-28' : 'pb-4'} animate-tab-in`}>
+      <main ref={mainScrollRef} key={activeTab} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${['io', 'nearby', 'management', 'accounting'].includes(activeTab) ? 'pt-1' : 'pt-4'} ${isStandaloneApp() ? 'pb-28 md:pb-6' : 'pb-4'} animate-tab-in`}>
         {/* 명함 등록/수정은 떠 있는 창이 아니라 본문 안에 펼쳐서 상단·하단 탭이 항상 보이게 한다 */}
         {isScanOpen ? (
           <ScanModal
