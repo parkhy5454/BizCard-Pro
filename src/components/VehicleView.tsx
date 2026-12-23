@@ -1895,7 +1895,7 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
               <button
                 key={tab.id}
                 onClick={() => setActiveSubTab(tab.id as typeof activeSubTab)}
-                className={`relative shrink-0 pt-0 pb-2 text-lg md:text-sm font-bold whitespace-nowrap transition-colors ${
+                className={`relative shrink-0 pt-0 pb-2 text-lg font-bold whitespace-nowrap transition-colors ${
                   active ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-700'
                 }`}
               >

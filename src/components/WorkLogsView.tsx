@@ -2339,7 +2339,7 @@ export const WorkLogsView: React.FC<Props> = ({ contacts, setContacts, projects,
               setSelectedProjectFilter('all');
               setSelectedContactFilter('all');
             }}
-            className={`relative flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-none px-2.5 sm:px-4 py-3 sm:py-2 rounded-none sm:rounded-xl text-base sm:text-sm font-bold sm:font-semibold transition-all whitespace-nowrap shrink-0 ${
+            className={`relative flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-none px-2.5 sm:px-4 py-3 sm:py-2 rounded-none sm:rounded-xl text-base sm:text-sm md:text-lg font-bold sm:font-semibold transition-all whitespace-nowrap shrink-0 ${
               activeSubTab === 'daily'
                 ? 'text-blue-600 sm:bg-blue-600 sm:text-white sm:shadow-lg sm:shadow-blue-500/20'
                 : 'text-slate-500 hover:text-slate-700'
@@ -2361,7 +2361,7 @@ export const WorkLogsView: React.FC<Props> = ({ contacts, setContacts, projects,
               setSelectedProjectFilter('all');
               setSelectedContactFilter('all');
             }}
-            className={`relative flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-none px-2.5 sm:px-4 py-3 sm:py-2 rounded-none sm:rounded-xl text-base sm:text-sm font-bold sm:font-semibold transition-all whitespace-nowrap shrink-0 ${
+            className={`relative flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-none px-2.5 sm:px-4 py-3 sm:py-2 rounded-none sm:rounded-xl text-base sm:text-sm md:text-lg font-bold sm:font-semibold transition-all whitespace-nowrap shrink-0 ${
               activeSubTab === 'weekly'
                 ? 'text-indigo-600 sm:bg-indigo-600 sm:text-white sm:shadow-lg sm:shadow-indigo-500/20'
                 : 'text-slate-500 hover:text-slate-700'
@@ -2377,7 +2377,7 @@ export const WorkLogsView: React.FC<Props> = ({ contacts, setContacts, projects,
 
           <button
             onClick={() => { setIsWriteModalOpen(false); setActiveSubTab('monthly'); }}
-            className={`relative flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-none px-2.5 sm:px-4 py-3 sm:py-2 rounded-none sm:rounded-xl text-base sm:text-sm font-bold sm:font-semibold transition-all whitespace-nowrap shrink-0 ${
+            className={`relative flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-none px-2.5 sm:px-4 py-3 sm:py-2 rounded-none sm:rounded-xl text-base sm:text-sm md:text-lg font-bold sm:font-semibold transition-all whitespace-nowrap shrink-0 ${
               activeSubTab === 'monthly'
                 ? 'text-emerald-600 sm:bg-emerald-600 sm:text-white sm:shadow-lg sm:shadow-emerald-500/20'
                 : 'text-slate-500 hover:text-slate-700'
@@ -2390,7 +2390,7 @@ export const WorkLogsView: React.FC<Props> = ({ contacts, setContacts, projects,
 
           <button
             onClick={() => { setIsWriteModalOpen(false); setActiveSubTab('report'); }}
-            className={`relative flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-none px-2.5 sm:px-4 py-3 sm:py-2 rounded-none sm:rounded-xl text-base sm:text-sm font-bold sm:font-semibold transition-all whitespace-nowrap shrink-0 ${
+            className={`relative flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-none px-2.5 sm:px-4 py-3 sm:py-2 rounded-none sm:rounded-xl text-base sm:text-sm md:text-lg font-bold sm:font-semibold transition-all whitespace-nowrap shrink-0 ${
               activeSubTab === 'report'
                 ? 'text-indigo-600 sm:bg-indigo-600 sm:text-white sm:shadow-lg sm:shadow-indigo-500/20'
                 : 'text-slate-500 hover:text-slate-700'
