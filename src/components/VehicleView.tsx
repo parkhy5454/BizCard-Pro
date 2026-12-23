@@ -1880,7 +1880,7 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
       {/* 서브 탭 탐색 내비게이션 바 */}
       {topRowsContainer && createPortal(
       <div className="flex border-b border-slate-200 overflow-x-auto scrollbar-none">
-        <div className="flex items-end gap-4 md:gap-6 pt-2 shrink-0">
+        <div className="flex items-end gap-4 md:gap-8 lg:gap-12 pt-2 shrink-0">
           {[
             { id: 'driving', label: '운행기록', icon: MapPin },
             { id: 'expenses', label: '비용관리', icon: Receipt },
