@@ -9871,6 +9871,16 @@ app.post('/api/send-tax-package', async (req, res) => {
 // [수정] Production: 동기 시작 (app.listen()을 즉시 호출해서 Health Check 통과)
 // [수정] Development: 별도 비동기 함수 (Vite 서버 설정까지 기다렸다 시작)
 function startServer() {
+  // [추가] 소개 홈페이지(homepage 폴더). bizcardai.kr / www.bizcardai.kr로 들어오면 앱 대신
+  // 소개 홈페이지를 보여 주고, 앱 주소(app.bizcardai.kr 등)에서는 /intro/ 에서 미리 볼 수 있다.
+  const homepageStatic = express.static('homepage');
+  const HOMEPAGE_HOSTS = new Set(['bizcardai.kr', 'www.bizcardai.kr']);
+  app.use((req, res, next) => {
+    if (HOMEPAGE_HOSTS.has((req.hostname || '').toLowerCase())) return homepageStatic(req, res, next);
+    next();
+  });
+  app.use('/intro', homepageStatic);
+
   // Production 환경: 정적 파일 제공 설정 (Vite 없음)
   if (process.env.NODE_ENV === 'production') {
     app.use(express.static('dist'));

@@ -56,6 +56,10 @@ export const AuthView: React.FC<Props> = ({ onLoginSuccess }) => {
       setResetToken(token);
       setScreen('reset');
     }
+    // [추가] 소개 홈페이지의 "무료 체험" 버튼(?signup=1)으로 들어오면 회원가입 탭을 바로 연다.
+    if (params.get('signup') === '1') {
+      setIsLogin(false);
+    }
     const ref = params.get('ref');
     if (ref && ref.trim()) {
       setReferralCode(ref.trim().toUpperCase());
