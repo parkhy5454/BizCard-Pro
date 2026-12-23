@@ -6076,7 +6076,7 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
       {enlargedReceiptUrl && (
         <div
           style={getVehicleModalInsets()}
-          className="fixed left-0 right-0 bg-white z-[110] flex items-center justify-center p-3"
+          className="fixed left-0 right-0 md:left-16 lg:left-60 bg-white z-[110] flex items-center justify-center p-3"
           onClick={() => setEnlargedReceiptUrl(null)}
         >
           <button
@@ -6344,7 +6344,7 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
       {editingExpense && (
         <div
           style={getVehicleModalInsets()}
-          className="fixed left-0 right-0 bg-white z-[100] flex items-start justify-center p-0 md:items-center md:p-4 overflow-y-auto"
+          className="fixed left-0 right-0 md:left-16 lg:left-60 bg-white md:bg-slate-900/40 md:backdrop-blur-sm z-[100] flex items-start justify-center p-0 md:items-center md:p-4 overflow-y-auto"
           onFocus={(e) => {
             const t = e.target as HTMLElement;
             if (t.matches('input, textarea, select')) {
@@ -6585,7 +6585,7 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
       {editingMaint && (
         <div
           style={getVehicleModalInsets()}
-          className="fixed left-0 right-0 bg-white z-[100] flex items-start justify-center p-0 md:items-center md:p-4 overflow-y-auto"
+          className="fixed left-0 right-0 md:left-16 lg:left-60 bg-white md:bg-slate-900/40 md:backdrop-blur-sm z-[100] flex items-start justify-center p-0 md:items-center md:p-4 overflow-y-auto"
           onFocus={(e) => {
             const t = e.target as HTMLElement;
             if (t.matches('input, textarea, select')) {
@@ -6813,7 +6813,7 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
       {editingInterval && (
         <div
           style={getVehicleModalInsets()}
-          className="fixed left-0 right-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed left-0 right-0 md:left-16 lg:left-60 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto"
           onFocus={(e) => {
             const t = e.target as HTMLElement;
             if (t.matches('input, textarea, select')) {

@@ -3293,7 +3293,7 @@ export const ProjectsView: React.FC<Props> = ({
   }, [triggerPrintPreview]);
 
   return (
-    <div className="space-y-3 animate-fadeIn max-w-6xl mx-auto w-full min-w-0 overflow-x-clip">
+    <div className="space-y-3 animate-fadeIn max-w-6xl xl:max-w-none mx-auto w-full min-w-0 overflow-x-clip">
       
       {/* ⚠️ 팔로우업 알림 배너 */}
       {(() => {
@@ -4231,7 +4231,7 @@ export const ProjectsView: React.FC<Props> = ({
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">상단의 '등록' 버튼을 눌러 중요한 거래처 영업 및 제안 일정을 새롭게 기록해보세요.</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
           {visibleProjects.map((proj) => {
             const isExpanded = expandedId === proj.id;
             const relatedContacts = contacts.filter((c) => (proj.contactIds || []).includes(c.id));
@@ -4252,12 +4252,12 @@ export const ProjectsView: React.FC<Props> = ({
               <div
                 key={proj.id}
                 id={`project-card-${proj.id}`}
-                className="bg-white border border-slate-200 rounded-3xl overflow-hidden hover:border-slate-200 transition-all shadow-xl"
+                className={`bg-white border border-slate-200 rounded-3xl overflow-hidden hover:border-slate-200 transition-all shadow-xl ${isExpanded ? 'xl:col-span-2' : ''}`}
               >
                 {/* 프로젝트 카드 메인 상단바 */}
                 <div
                   onClick={() => setExpandedId(isExpanded ? null : proj.id)}
-                  className="p-6 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90"
+                  className={`p-6 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white/90 ${isExpanded ? '' : 'xl:flex-col xl:items-stretch'}`}
                 >
                   <div className="space-y-2 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
@@ -5205,7 +5205,7 @@ export const ProjectsView: React.FC<Props> = ({
       {isNewOpen && (
         <div
           style={{ top: getProjectModalTopInset(), bottom: getProjectModalBottomInset() }}
-          className="fixed left-0 right-0 z-[45] flex items-start justify-center p-0 md:items-center md:p-4 bg-white overflow-x-hidden overflow-y-auto overscroll-contain animate-fadeIn"
+          className="fixed left-0 right-0 md:left-16 lg:left-60 z-[45] flex items-start justify-center p-0 md:items-center md:p-4 bg-white md:bg-slate-900/40 md:backdrop-blur-sm overflow-x-hidden overflow-y-auto overscroll-contain animate-fadeIn"
           onFocus={(e) => {
             const t = e.target as HTMLElement;
             if (t.matches('input, textarea, select')) {
@@ -5529,7 +5529,7 @@ export const ProjectsView: React.FC<Props> = ({
       {editingProject && (
         <div
           style={{ top: getProjectModalTopInset(), bottom: getProjectModalBottomInset() }}
-          className="fixed left-0 right-0 z-[45] flex items-start justify-center p-0 md:items-center md:p-4 bg-white overflow-x-hidden overflow-y-auto overscroll-contain animate-fadeIn"
+          className="fixed left-0 right-0 md:left-16 lg:left-60 z-[45] flex items-start justify-center p-0 md:items-center md:p-4 bg-white md:bg-slate-900/40 md:backdrop-blur-sm overflow-x-hidden overflow-y-auto overscroll-contain animate-fadeIn"
           onFocus={(e) => {
             const t = e.target as HTMLElement;
             if (t.matches('input, textarea, select')) {

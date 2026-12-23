@@ -7678,7 +7678,7 @@ export const AdminDocsView: React.FC<Props> = ({ section, currentUser, projects 
 
   return (
     <>
-    <div className="max-w-5xl mx-auto pt-0 pb-6 md:py-6 px-4 space-y-5">
+    <div className="max-w-5xl lg:max-w-none mx-auto pt-0 pb-6 md:py-6 px-4 lg:px-0 space-y-5">
       {/* 모바일: 제목·서류 종류 탭·검색 줄을 헤더 바로 아래에 sticky로 고정 (PC는 그대로) */}
       <div id="admin-fixed-top" style={{ top: adminHeaderBottom }} className="sticky z-40 -mx-4 bg-white px-4 pt-0 pb-0 md:static md:mx-0 md:bg-transparent md:p-0 md:space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-1 pb-1 md:gap-3 md:pb-0">

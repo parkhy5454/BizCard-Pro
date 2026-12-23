@@ -583,7 +583,8 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
                 onClick={() => changeCardViewMode('carousel')}
                 className={`px-3 py-1 rounded-lg font-bold transition-colors ${cardViewMode === 'carousel' ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:text-slate-700'}`}
               >
-                넘겨보기
+                <span className="md:hidden">넘겨보기</span>
+                <span className="hidden md:inline">바둑판</span>
               </button>
               <button
                 type="button"
@@ -598,6 +599,14 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
           {/* 목록 보기: 세로로 쭉 보고 골라서 열기 */}
           {cardViewMode === 'list' && (
             <div className="space-y-2 pb-4">
+              {/* PC 전용: 표 머리줄 */}
+              <div className="hidden md:flex items-center gap-3 px-3 text-xs font-semibold text-slate-400">
+                <div className="w-20 shrink-0" />
+                <div className="w-48 lg:w-56">이름 · 직책</div>
+                <div className="flex-1">회사</div>
+                <div className="w-36 shrink-0">전화</div>
+                <div className="hidden lg:block w-56 shrink-0">메일</div>
+              </div>
               {visibleContacts.map((c) => (
                 <button
                   key={c.id}
@@ -612,19 +621,33 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
                       <span className="text-[10px] text-slate-400">이미지 없음</span>
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 md:flex-none md:w-48 lg:w-56">
                     <div className="text-sm font-bold text-slate-900 truncate">{c.name}</div>
-                    <div className="text-xs text-slate-500 truncate">{[c.title, c.company].filter(Boolean).join(' · ')}</div>
+                    <div className="text-xs text-slate-500 truncate md:hidden">{[c.title, c.company].filter(Boolean).join(' · ')}</div>
+                    <div className="text-xs text-slate-500 truncate hidden md:block">{[c.title, c.department].filter(Boolean).join(' · ')}</div>
                   </div>
-                  <div className="text-[11px] text-slate-400 shrink-0 hidden sm:block">{c.phoneMobile || c.phoneOffice || ''}</div>
+                  {/* PC 전용: 회사 / 전화 / 메일을 칸으로 나눠 표처럼 보여준다 */}
+                  <div className="hidden md:block min-w-0 flex-1 text-sm text-slate-700 truncate">{c.company}</div>
+                  <div className="text-[11px] text-slate-400 shrink-0 hidden sm:block md:hidden">{c.phoneMobile || c.phoneOffice || ''}</div>
+                  <div className="hidden md:block w-36 shrink-0 text-sm text-slate-600 truncate">{c.phoneMobile || c.phoneOffice || ''}</div>
+                  <div className="hidden lg:block w-56 shrink-0 text-sm text-slate-500 truncate">{c.email}</div>
                 </button>
               ))}
+              {visibleCount < contacts.length && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => Math.min(prev + 50, contacts.length))}
+                  className="hidden md:flex w-full items-center justify-center py-3 rounded-2xl border border-dashed border-slate-300 text-sm font-bold text-slate-500 hover:text-indigo-600 hover:border-indigo-400"
+                >
+                  {contacts.length - visibleCount}명 더 보기
+                </button>
+              )}
             </div>
           )}
 
           <div className="flex items-center justify-between px-1 mb-2 text-xs" style={cardViewMode === 'list' ? { display: 'none' } : undefined}>
             <span className="text-slate-500 font-semibold">총 {contacts.length}명의 명함</span>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex md:hidden items-center gap-1.5 shrink-0">
               <span className="text-blue-500 font-semibold">옆으로 밀어서 보기</span>
               <button
                 type="button"
@@ -650,7 +673,7 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
         {/* 가로 스크롤 카드 컨테이너 */}
         <div
           ref={scrollRef}
-          className="flex overflow-x-auto gap-6 pb-4 pt-1 px-[calc(7.5vw-16px)] sm:px-0 scroll-smooth snap-x snap-mandatory scrollbar-none"
+          className="flex overflow-x-auto gap-6 pb-4 pt-1 px-[calc(7.5vw-16px)] sm:px-0 scroll-smooth snap-x snap-mandatory scrollbar-none md:grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 md:overflow-visible md:snap-none md:gap-5"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {visibleContacts.map((contact) => {
@@ -661,7 +684,7 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
                 onClick={() => onSelectContact(contact)}
                 onTouchStart={handleImageSwipeStart}
                 onTouchEnd={handleImageSwipeEnd(contact.id, !!contact.backImage)}
-                className="group relative bg-white rounded-none md:rounded-2xl border-y md:border-y-0 border-slate-200 hover:shadow-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10 flex flex-col justify-between w-[85vw] sm:w-[380px] shrink-0 snap-center md:snap-start touch-pan-y"
+                className="group relative bg-white rounded-none md:rounded-2xl border-y md:border border-slate-200 hover:shadow-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10 flex flex-col justify-between w-[85vw] sm:w-[380px] md:w-auto md:min-w-0 shrink-0 snap-center md:snap-start touch-pan-y"
               >
                 {/* 카드 상단 배너 & 사진 프리뷰 배경 (명함 비율에 맞춰 전체가 보이도록, 뒷면 있으면 좌우로 밀어서 전환) */}
                 <div
@@ -1132,7 +1155,7 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
             <button
               type="button"
               onClick={() => setVisibleCount((prev) => Math.min(prev + 50, contacts.length))}
-              className="flex flex-col items-center justify-center gap-2 bg-slate-100 hover:bg-white border border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl w-[85vw] sm:w-[220px] shrink-0 snap-center md:snap-start text-slate-500 hover:text-indigo-600 transition-all"
+              className="flex flex-col items-center justify-center gap-2 bg-slate-100 hover:bg-white border border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl w-[85vw] sm:w-[220px] md:w-auto md:min-h-[240px] shrink-0 snap-center md:snap-start text-slate-500 hover:text-indigo-600 transition-all"
             >
               <span className="text-2xl">＋</span>
               <span className="text-xs font-bold">{contacts.length - visibleCount}명 더 보기</span>
@@ -1142,7 +1165,7 @@ export const CardGrid: React.FC<Props> = ({ contacts, groups, projects = [], cur
       </div>
 
           {/* 페이지네이션 정보 */}
-          <div className="flex flex-col items-center justify-center pt-2 space-y-2">
+          <div className="flex md:hidden flex-col items-center justify-center pt-2 space-y-2">
             <div className="flex items-center gap-1.5 bg-white/80 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-500 shadow-lg">
               <span className="text-indigo-600 font-bold">{Math.min(currentIndex + 1, contacts.length)}</span>
               <span className="opacity-50">/</span>

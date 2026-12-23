@@ -135,7 +135,7 @@ export const AuditLogView: React.FC<Props> = ({ currentUser }) => {
     });
 
   return (
-    <div className="max-w-4xl mx-auto pt-0 pb-6 md:py-6 px-4 space-y-5">
+    <div className="max-w-4xl lg:max-w-none mx-auto pt-0 pb-6 md:py-6 px-4 lg:px-0 space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
           <History className="w-5 h-5 text-indigo-500" />
