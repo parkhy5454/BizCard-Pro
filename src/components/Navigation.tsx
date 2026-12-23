@@ -620,7 +620,7 @@ export const Navigation: React.FC<Props> = ({
       <div id="app-top-action-row" ref={topBarRef} onClickCapture={() => window.dispatchEvent(new Event('bizcard:close-floating'))} className="shrink-0 relative z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* 1. 액션 버튼 섹션 */}
-          <div className="flex items-center justify-between md:justify-start gap-0 md:gap-1 w-full pt-2 pb-0 border-b border-slate-100 overflow-x-auto scrollbar-none">
+          <div className="flex items-center justify-between md:justify-start gap-0 md:gap-4 lg:gap-8 w-full pt-2 pb-0 border-b border-slate-100 overflow-x-auto scrollbar-none">
             {/* 명함 등록 */}
             <button
               onClick={() => { setPressedCardAction('scan'); onOpenScanModal(); }}
