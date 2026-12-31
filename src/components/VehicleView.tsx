@@ -357,6 +357,21 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
   const [drivingReceipts, setDrivingReceipts] = useState<DrivingReceiptDraft[]>([]);
   // "운행 기록 수정" 화면에서 새로 담은 영수증 임시 목록 (신규 작성과 같은 방식: 저장 버튼을 눌러야 등록됨)
   const [editReceiptDrafts, setEditReceiptDrafts] = useState<DrivingReceiptDraft[]>([]);
+  // 같은 영수증이 임시 목록에 여러 장 담겨 있으면(재촬영 등으로 중복 추가) 저장 때 한 번만 등록한다.
+  // 금액·상호가 모두 비어 있으면 같은 영수증인지 알 수 없으므로 중복으로 보지 않는다.
+  const dedupeReceiptDrafts = (drafts: DrivingReceiptDraft[]) => {
+    const seen = new Set<string>();
+    const unique: DrivingReceiptDraft[] = [];
+    for (const r of drafts) {
+      const merchant = r.merchantName.trim();
+      if (!r.amount && !merchant) { unique.push(r); continue; }
+      const key = [r.category, r.categoryCustom, r.amount, merchant, r.payMethod].join('|');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      unique.push(r);
+    }
+    return { unique, skipped: drafts.length - unique.length };
+  };
   // 운행기록 수정 팝업이 상단 헤더/서브 탭과 하단 탭을 가리지 않도록, 그 사이 띠 영역만 덮는다
   const getVehicleModalInsets = (): { top: number; bottom: number } => {
     const topEl = topRowsContainer?.parentElement ?? (document.querySelector('header') as HTMLElement | null);
@@ -1086,7 +1101,11 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
         // (예: 주차료 1건 + 식대 1건처럼 여러 개가 있을 수 있어서 하나씩 순서대로 등록한다)
         if (drivingReceipts.length > 0) {
           let failedCount = 0;
-          for (const receipt of drivingReceipts) {
+          const { unique: uniqueReceipts, skipped: skippedReceipts } = dedupeReceiptDrafts(drivingReceipts);
+          if (skippedReceipts > 0) {
+            alert(`같은 영수증 ${skippedReceipts}건이 중복으로 담겨 있어 한 번만 등록합니다.`);
+          }
+          for (const receipt of uniqueReceipts) {
             try {
               const expRes = await fetch('/api/vehicles/expenses', {
                 method: 'POST',
@@ -1531,7 +1550,11 @@ export const VehicleView: React.FC<Props & { topRowsContainer?: HTMLElement | nu
         // 수정 화면에서 새로 담은 영수증들을 이 운행기록에 연결된 지출로 한꺼번에 등록
         if (editReceiptDrafts.length > 0) {
           let failedCount = 0;
-          for (const receipt of editReceiptDrafts) {
+          const { unique: uniqueEditReceipts, skipped: skippedEditReceipts } = dedupeReceiptDrafts(editReceiptDrafts);
+          if (skippedEditReceipts > 0) {
+            alert(`같은 영수증 ${skippedEditReceipts}건이 중복으로 담겨 있어 한 번만 등록합니다.`);
+          }
+          for (const receipt of uniqueEditReceipts) {
             try {
               const expRes = await fetch('/api/vehicles/expenses', {
                 method: 'POST',
