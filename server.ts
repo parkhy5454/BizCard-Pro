@@ -391,7 +391,6 @@ const PORT = Number(process.env.PORT) || 8080;
 const requiredEnvVars = [
   'CRON_SECRET',
   'TOSS_SECRET_KEY',
-  'BREVO_API_KEY',
   'DATABASE_URL',
   'APP_BASE_URL'
   // GEMINI_API_KEY: 선택사항 (AI 기능에만 필요)
@@ -8087,20 +8086,19 @@ registerMarketingMail(app, {
 
 // ------------------------------------------------------------------
 // 📧 이메일 발송 (Brevo HTTPS API 방식)
-// [수정] Render 무료 요금제는 아웃바운드 SMTP 포트(25/465/587) 자체를 차단한다. 그래서
-// Daum이든 Gmail이든 "SMTP 프로토콜"로 보내는 방식은 서버가 유료로 전환되지 않는 한 절대
-// 작동할 수 없다. 대신 일반 웹 요청과 똑같은 HTTPS(포트 443, 절대 안 막힘)로 메일을
-// 보내주는 Brevo의 API를 사용한다. 여기서는 nodemailer/SMTP를 아예 쓰지 않는다.
-// 환경변수: BREVO_API_KEY, SMTP_FROM_EMAIL(Brevo에서 인증 완료한 발신 이메일), SMTP_FROM_NAME, APP_BASE_URL
+// [수정] Render 무료 요금제는 아웃바운드 SMTP 포트(25/465/587)를 막는다. 그래서 SMTP 방식이 아니라
+// 일반 HTTPS(포트 443)로 보내는 Resend API를 사용한다. nodemailer/SMTP는 쓰지 않는다.
+// 환경변수: RESEND_API_KEY, SMTP_FROM_EMAIL(Resend에서 도메인 인증을 마친 발신 주소), SMTP_FROM_NAME, APP_BASE_URL
+// (이전 Brevo 방식에서 쓰던 BREVO_API_KEY는 더 이상 사용하지 않는다.)
 // ------------------------------------------------------------------
-const BREVO_API_KEY = process.env.BREVO_API_KEY;
+const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const SMTP_FROM_EMAIL = process.env.SMTP_FROM_EMAIL || '';
 const SMTP_FROM_NAME = process.env.SMTP_FROM_NAME || 'BizCard 전자결재';
 const APP_BASE_URL = process.env.APP_BASE_URL || 'https://app.bizcardai.kr';
 
-const isMailerConfigured = Boolean(BREVO_API_KEY && SMTP_FROM_EMAIL);
+const isMailerConfigured = Boolean(RESEND_API_KEY && SMTP_FROM_EMAIL);
 if (!isMailerConfigured) {
-  console.warn('[mailer] BREVO_API_KEY 또는 SMTP_FROM_EMAIL 환경변수가 설정되지 않아 이메일 발송이 비활성화됩니다.');
+  console.warn('[mailer] RESEND_API_KEY 또는 SMTP_FROM_EMAIL 환경변수가 설정되지 않아 이메일 발송이 비활성화됩니다.');
 }
 
 // 모든 이메일 발송이 공통으로 거쳐가는 단일 함수. 첨부파일(영수증 압축파일 등)도 지원한다.
@@ -8113,29 +8111,28 @@ async function sendEmail(opts: {
     return;
   }
   const payload: Record<string, unknown> = {
-    sender: { name: SMTP_FROM_NAME, email: SMTP_FROM_EMAIL },
-    to: [{ email: opts.to, name: opts.toName || opts.to }],
+    from: `${SMTP_FROM_NAME} <${SMTP_FROM_EMAIL}>`,
+    to: [opts.to],
     subject: opts.subject,
-    htmlContent: opts.html
+    html: opts.html
   };
   if (opts.attachments && opts.attachments.length > 0) {
-    payload.attachment = opts.attachments.map((a) => ({
-      name: a.filename,
+    payload.attachments = opts.attachments.map((a) => ({
+      filename: a.filename,
       content: a.content.toString('base64')
     }));
   }
-  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+  const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      'api-key': BREVO_API_KEY as string,
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
+      'Authorization': `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload)
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    throw new Error(`Brevo 메일 발송 실패 (${res.status}): ${errText}`);
+    throw new Error(`Resend 메일 발송 실패 (${res.status}): ${errText}`);
   }
 }
 
@@ -9703,7 +9700,7 @@ app.post('/api/send-tax-package', async (req, res) => {
       return res.status(400).json({ error: '연도, 월, 세무사 이메일을 모두 입력해주세요.' });
     }
     if (!isMailerConfigured) {
-      return res.status(500).json({ error: '메일 발송 설정(BREVO_API_KEY)이 되어있지 않아 발송할 수 없습니다.' });
+      return res.status(500).json({ error: '메일 발송 설정(RESEND_API_KEY, SMTP_FROM_EMAIL)이 되어있지 않아 발송할 수 없습니다.' });
     }
 
     const dbData = getScopedData(req);
