@@ -53,7 +53,7 @@ export default function App() {
   // [추가] 조직도/공지사항/사내 메신저 - 그룹웨어(다우오피스 등) 대비 부족했던 핵심 기능 보강
   // 차량 탭 상단 고정 줄(서브 탭/운행 일지 줄)이 그려질 자리 (명함 탭 상단 줄과 같은 위치, 스크롤 영역 밖)
   const [vehicleTopRowsEl, setVehicleTopRowsEl] = useState<HTMLDivElement | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'cards' | 'nearby' | 'groups' | 'io' | 'projects' | 'vehicles' | 'worklogs' | 'approvals' | 'management' | 'accounting' | 'audit_logs' | 'marketing_mail' | 'ai_intelligence' | 'org_chart' | 'announcements' | 'team_chat' | 'profile' | 'more'>('cards');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'cards' | 'nearby' | 'groups' | 'io' | 'projects' | 'vehicles' | 'worklogs' | 'approvals' | 'management' | 'accounting' | 'audit_logs' | 'marketing_mail' | 'ai_intelligence' | 'org_chart' | 'announcements' | 'team_chat' | 'profile' | 'more'>('dashboard');
   
   // 데이터 상태
   const [contacts, setContacts] = useState<BusinessCard[]>([]);
@@ -518,7 +518,8 @@ export default function App() {
 
   // 비로그인 상태일 때 인증 화면 렌더링
   if (!currentUser) {
-    return <AuthView onLoginSuccess={(user) => setCurrentUser(user)} />;
+    // 로그인하면 항상 홈 대시보드부터 보여준다
+    return <AuthView onLoginSuccess={(user) => { setActiveTab('dashboard'); setCurrentUser(user); }} />;
   }
 
   // [추가] 이메일 인증 전이면 인증 대기 화면을 본다. (서버도 이 상태에서는 API를 대부분 막아둔다)
